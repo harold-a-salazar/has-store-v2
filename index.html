@@ -929,13 +929,13 @@ window.HASInstallTip = (function () {
 </script>
 <!-- ===== NEW STORE PREVIEW BANNER (removed at the switch-over) ===== -->
 <style>#v2Banner{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#FFC24B;color:#292431;font:800 13px 'Segoe UI',Arial,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;pointer-events:none}</style>
-<div id="v2Banner">🧪 New store preview · Phase 2: products + log-in</div>
+<div id="v2Banner">🧪 New store preview · Phase 3: orders</div>
 <script>
 (function(){
   var t0 = performance.now();
   var bn = document.getElementById('v2Banner');
   if (window.HASBridge) HASBridge.call('getProducts').then(function(list){
-    bn.textContent = '🧪 Phase 2 preview · ' + list.length + ' products in ' + Math.round(performance.now() - t0) + ' ms';
+    bn.textContent = '🧪 Phase 3 preview · ' + list.length + ' products in ' + Math.round(performance.now() - t0) + ' ms';
   }, function(e){ bn.textContent = '⚠️ Could not load products: ' + e.message; bn.style.background = '#fecaca'; });
 })();
 </script>
