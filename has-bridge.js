@@ -19,10 +19,20 @@
   const SUPABASE_KEY = 'sb_publishable_4Sh8uA8zBPm49M6kCU6Y6A_ZSYM9pyD';
 
   /* Apps Script name  ->  [Supabase function name, [names of its inputs, in order]]
-     Phase 1: products + version. More are added in the next phases. */
+     More are added in each phase. */
   const FUNCTIONS = {
-    getProducts: ['get_products', []],
-    appVersion:  ['app_version',  []]
+    // Phase 1: products
+    getProducts:      ['get_products', []],
+    appVersion:       ['app_version',  []],
+
+    // Phase 2: log-in
+    login:            ['login',               ['p_email', 'p_pin', 'p_remember']],
+    whoAmI:           ['who_am_i',            ['p_token']],
+    createHandoff:    ['create_handoff',      ['p_token']],
+    exchangeHandoff:  ['exchange_handoff',    ['p_handoff']],
+    registerCustomer: ['register_customer',   ['p_email', 'p_alias', 'p_pin', 'p_remember']],
+    sendPinSetupCode: ['send_pin_setup_code', ['p_email']],
+    setupPin:         ['setup_pin',           ['p_email', 'p_code', 'p_new_pin', 'p_remember']]
   };
 
   // Sends one call to Supabase and gives back the answer (or an Error with a readable message)
@@ -45,6 +55,8 @@
           const msg = (data && (data.message || data.hint)) || ('Server error ' + res.status);
           throw new Error(msg);
         }
+        // A Supabase function can also answer {"__error": "..."} (used where a saved counter must not be undone)
+        if (data && typeof data === 'object' && !Array.isArray(data) && data.__error) throw new Error(data.__error);
         return data;
       });
     });
