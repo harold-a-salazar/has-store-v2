@@ -84,7 +84,20 @@
     // Phase 4: E-Lista page
     getEListaCustomers:           ['get_elista_customers',           ['p_token']],
     getEListaBalanceData:         ['get_elista_balance_data',        ['p_customer_email', 'p_start', 'p_end', 'p_token']],
-    notifyPayment:                ['notify_payment',                 ['p_customer_email', 'p_method', 'p_start', 'p_end', 'p_token']]
+    notifyPayment:                ['notify_payment',                 ['p_customer_email', 'p_method', 'p_start', 'p_end', 'p_token']],
+
+    // Phase 5: chat and item requests
+    chatLoad:            ['chat_load',             ['p_token']],
+    chatPoll:            ['chat_poll',             ['p_token', 'p_open']],
+    chatSend:            ['chat_send',             ['p_token', 'p_text']],
+    chatEnd:             ['chat_end',              ['p_token']],
+    sellerChatList:      ['seller_chat_list',      ['p_token']],
+    sellerChatOpen:      ['seller_chat_open',      ['p_token', 'p_email']],
+    sellerChatPoll:      ['seller_chat_poll',      ['p_token', 'p_email']],
+    sellerChatSend:      ['seller_chat_send',      ['p_token', 'p_email', 'p_text']],
+    sellerChatEnd:       ['seller_chat_end',       ['p_token', 'p_email']],
+    sellerChatCustomers: ['seller_chat_customers', ['p_token']],
+    submitItemRequest:   ['submit_item_request',   ['p_email', 'p_message', 'p_token']]
   };
 
   /* Answered right here in the browser (no server call needed in the new store) */
