@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.png">
+<!-- New store (Supabase): makes google.script.run work on GitHub Pages -->
+<script src="has-bridge.js"></script>
+<title>My E-Lista Balance | HAS Mini Sari-Sari Store</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --pink:#00B14F; --pink-dark:#009a44; --soft-pink:#e8f7ee; --ink:#253044; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f5f6fa; color:var(--ink); font-family:Arial, sans-serif; padding-bottom:40px; }
+    .topbar { background:var(--pink); color:#fff; padding:16px clamp(16px,4vw,42px); box-shadow:0 3px 14px rgba(0,60,25,.12); }
+    .brand { font-size:clamp(18px,2.4vw,25px); font-weight:750; letter-spacing:.1px; }
+    .topbar .btn { border-radius:10px; font-weight:600; }
+    .page-wrap { width:min(1180px, calc(100% - 28px)); margin:28px auto; }
+    .panel { background:#fff; border:1px solid #e9eaf0; border-radius:18px; overflow:hidden; box-shadow:0 10px 28px rgba(26,31,44,.08); }
+    .panel-head { background:linear-gradient(115deg,var(--pink),#2fc46f); color:#fff; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .panel-head h1 { margin:0; font-size:clamp(20px,2.6vw,27px); font-weight:750; }
+    .panel-head p { margin:5px 0 0; color:#e8fff1; font-size:13px; }
+    .panel-body { padding:clamp(16px,3vw,28px); }
+    .field-label { display:block; font-size:14px; font-weight:700; margin-bottom:8px; color:#414b5e; }
+    .form-select,.form-control { min-height:46px; border-color:#dfe2e9; border-radius:10px; }
+    .form-select:focus,.form-control:focus { border-color:#5fd28d; box-shadow:0 0 0 .2rem rgba(0,177,79,.15); }
+    .btn-pink { background:var(--pink); color:#fff; border:0; border-radius:10px; min-height:45px; font-weight:700; }
+    .btn-pink:hover { background:var(--pink-dark); color:#fff; }
+    .btn-pink:disabled { background:#e6e1e6; color:#89828b; }
+    .summary-card { border-radius:15px; padding:20px; height:100%; border:1px solid transparent; }
+    .balance-card { background:var(--soft-pink); border-color:#bfe6cd; }
+    .count-card { background:#f3f6fb; border-color:#e4e9f2; }
+    .summary-label { font-size:13px; color:#697386; font-weight:650; margin-bottom:10px; }
+    .summary-value { font-size:clamp(25px,4vw,34px); font-weight:800; line-height:1.1; letter-spacing:-.7px; }
+    .balance-card .summary-value { color:var(--pink); }
+    .count-card .summary-value { color:#34445d; }
+    .summary-icon { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:20px; margin-bottom:12px; }
+    .balance-card .summary-icon { background:#d3f1df; color:var(--pink); }
+    .count-card .summary-icon { background:#e2e9f5; color:#465b7d; }
+    .section-title { font-size:18px; font-weight:750; margin:0; }
+    .muted { color:#7b8494; font-size:13px; }
+    .table-wrap { border:1px solid #eaecf1; border-radius:12px; overflow:hidden; }
+    .table { margin:0; vertical-align:middle; }
+    .table thead th { background:#f7f8fb; color:#687286; text-transform:uppercase; font-size:11px; letter-spacing:.5px; white-space:nowrap; padding:14px 13px; border-bottom:1px solid #e8eaf0; }
+    .table tbody td { padding:14px 13px; border-color:#eff0f4; font-size:13px; }
+    .product-name { font-weight:700; color:#30394b; }
+    .age-badge { display:inline-block; border-radius:999px; padding:5px 13px; font-size:13px; font-weight:800; margin-top:8px; border:1px solid transparent; }
+    .age-ok { background:rgba(31,157,85,.12); color:#1f9d55; border-color:rgba(31,157,85,.35); }
+    .age-warn { background:rgba(217,138,0,.12); color:#a86500; border-color:rgba(217,138,0,.4); }
+    .age-bad { background:rgba(214,40,57,.1); color:#d62839; border-color:rgba(214,40,57,.35); }
+    .age-chip { display:inline-block; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; margin-left:6px; }
+    .age-pmt { background:rgba(29,95,209,.1); color:#1d5fd1; border-color:rgba(29,95,209,.35); }
+    tr.row-pmt td, tr.row-pmt .product-name { color:#1d5fd1 !important; }
+    tr.row-pmt .status-pill { background:rgba(29,95,209,.1) !important; color:#1d5fd1 !important; border-color:rgba(29,95,209,.35) !important; }
+    .status-pill { display:inline-block; border-radius:999px; background:#fff0d7; color:#9a5b00; padding:5px 10px; font-size:11px; font-weight:800; }
+    .empty-state { text-align:center; padding:36px 15px; color:#7b8494; }
+    .empty-state i { font-size:32px; display:block; color:#21a366; margin-bottom:10px; }
+    .loading { opacity:.55; pointer-events:none; }
+    .footnote { font-size:12px; color:#8a91a0; }
+
+    /* Pay balance popup */
+    .pay-backdrop { display:none; position:fixed; inset:0; z-index:2000; background:rgba(10,30,20,.5); backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:18px; }
+    .pay-backdrop.show { display:flex; }
+    .pay-modal { width:min(420px,100%); max-height:100%; overflow-y:auto; background:#fff; border-radius:20px; box-shadow:0 25px 70px rgba(0,0,0,.25); }
+    .pay-accent { height:6px; background:linear-gradient(90deg,var(--pink),#5fd28d); }
+    .pay-content { padding:22px 22px 8px; text-align:center; }
+    .pay-content h2 { font-size:21px; font-weight:800; margin:0 0 6px; }
+    .pay-amount { background:var(--soft-pink); border:1px solid #bfe6cd; border-radius:13px; padding:12px; margin:14px 0; }
+    .pay-amount span { display:block; font-size:12px; color:#697386; font-weight:650; }
+    .pay-amount strong { font-size:28px; color:var(--pink); letter-spacing:-.5px; }
+    .pay-qr { display:none; margin-top:14px; }
+    .pay-qr img { width:230px; max-width:100%; border:1px solid #e8eaf0; border-radius:12px; padding:8px; background:#fff; }
+    .pay-note { font-size:12px; color:#7b8494; line-height:1.6; margin:12px 0 0; }
+    .pay-actions { padding:14px 22px 22px; }
+    .pay-status { font-size:12px; margin-top:10px; line-height:1.5; }
+    .pay-status.ok { color:#1a7f4b; font-weight:700; }
+    .pay-status.err { color:#c0392b; font-weight:700; }
+    .pin-card { max-width:420px; margin:18px auto 4px; border:1px solid #e9eaf0; border-radius:16px; padding:20px; background:#fbfbfd; text-align:center; }
+    .pin-card h3 { font-size:19px; font-weight:750; margin:0 0 6px; }
+    .pin-msg { font-size:13px; margin-top:10px; font-weight:700; color:#c0392b; }
+    .pin-msg.ok { color:#1a7f4b; }
+    @media(max-width:600px) { .page-wrap { width:calc(100% - 18px); margin:14px auto; } .panel-head { padding:16px; } .panel-body { padding:14px; } .topbar { padding:13px 14px; } .brand { font-size:16px; } .topbar .btn { font-size:12px; padding:7px 9px; } }
+    @media(max-width:600px) { .hdr-label { display:none; } }
+
+/* ===== header buttons + bell: same look as the store and seller portal ===== */
+.topbar{background:#fff!important;color:var(--ink)!important;position:sticky;top:0;z-index:999;border-bottom:1px solid #e4ece7;box-shadow:0 3px 14px rgba(0,0,0,.035)}
+.topbar .brand{min-width:0;flex:1 1 auto;font-size:21px;font-weight:850;letter-spacing:-.4px}
+.topbar .brand>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar>.d-flex{flex:0 0 auto}
+.topbar .has-user-chip{color:var(--ink)}
+.hdr-btn{background:#e8f7ee;color:#00B14F;border:1px solid #cfe9d8;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit;line-height:1.2}
+.hdr-btn:hover{background:#00B14F;color:#fff}
+@media(max-width:600px){.hdr-btn{padding:8px 10px;font-size:12px}.topbar .brand{font-size:15px;gap:8px}.topbar .has-logo-tile{width:36px;height:36px}}
+@keyframes moShake{0%,45%,100%{transform:rotate(0)}5%{transform:rotate(-7deg)}10%{transform:rotate(7deg)}15%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}25%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}35%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}}
+#bellBtn{position:relative;display:none;align-items:center;justify-content:center;font-size:17px;line-height:1}
+#bellBtn.show{display:inline-flex}
+#bellBtn .nf-badge{position:absolute;top:-8px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 8px rgba(225,29,72,.45)}
+#bellBtn.has-new .nf-badge{display:inline-flex}
+#bellBtn.has-new{animation:moShake 2.4s ease-in-out infinite;transform-origin:50% 10%}
+@media(prefers-reduced-motion:reduce){#bellBtn.has-new{animation:none}}
+.nf-panel{position:fixed;z-index:1600;top:66px;right:12px;width:min(380px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;background:#fff;border:1px solid #cfe9d8;border-radius:18px;box-shadow:0 18px 44px rgba(0,60,25,.25);display:none}
+.nf-panel.show{display:block}
+.nf-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:900;color:#00B14F;font-size:16px}
+.nf-x{border:0;background:transparent;font-size:18px;cursor:pointer;color:#2d5a40;line-height:1}
+.nf-empty{padding:26px 18px 30px;text-align:center;color:#2d5a40;font-size:14px}
+.nf-item{display:flex;gap:10px;padding:12px 16px;border-top:1px solid #e4f4ea}
+.nf-item.new{background:#f1fbf5}
+.nf-ico{flex:0 0 34px;height:34px;border-radius:50%;background:#d3f1df;display:flex;align-items:center;justify-content:center;font-size:17px}
+.nf-t{font-weight:900;font-size:14px;color:#1e2a24;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nf-new{font-size:9px;font-weight:900;letter-spacing:.08em;background:#e11d48;color:#fff;border-radius:99px;padding:2px 7px}
+.nf-m{font-size:13px;color:#2d4a3a;margin-top:3px;line-height:1.4}
+.nf-d{font-size:11px;color:#6b8b79;margin-top:4px}
+@media(max-width:600px){.nf-panel{top:58px}}
+#bellBtn:hover .nf-badge{border-color:#fff}
+/* header menu (all screen sizes): bell, moon and Store show; the rest live in the menu panel */
+#userChip{display:none!important}
+#menuBtn{display:inline-flex;align-items:center;justify-content:center}
+.hdr-menu{display:none;position:absolute;right:14px;top:100%;margin-top:6px;z-index:1500;min-width:230px;max-width:calc(100vw - 20px);flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:#fff;border:1px solid #cfe9d8;border-radius:16px;box-shadow:0 14px 34px rgba(0,60,25,.22)}
+.hdr-menu.open{display:flex}
+.hdr-menu>*{width:100%;text-align:left;justify-content:flex-start}
+.hdr-menu .hdr-label{display:inline!important}
+.hdr-menu .menu-chip{display:block;font-size:13px;font-weight:700;color:#2d5a40;padding:2px 4px 6px;border-bottom:1px solid #cfe9d8;word-break:break-word}
+.hdr-menu .menu-chip:empty{display:none}
+@media(max-width:600px){.hdr-menu{right:10px}}
+
+
+    .brand{display:flex;align-items:center;gap:10px}.brand .has-logo-tile{width:38px;height:38px}.topbar .has-user-chip{color:#fff}.cust-as{background:#e8f7ee;border:1px solid #cfe9d8;border-radius:12px;padding:10px 12px;font-size:14px}
+
+    /* ===== GREEN SKIN: look and layout only (no logic) ===== */
+    :root{--pink:#00B14F;--pink-dark:#009a44;--soft-pink:#e8f7ee;--ink:#1f2a24}
+    body{background:#f4f6f5;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif}
+    .topbar{background:linear-gradient(180deg,#00B14F,#00a84c)!important;color:#fff!important;border-bottom:0!important;box-shadow:none!important}
+    .topbar .brand{color:#fff}
+    .topbar .has-logo-tile{background:#fff;border-color:transparent}
+    .topbar .hdr-btn{background:rgba(255,255,255,.2);color:#fff;border-color:transparent}
+    .topbar .hdr-btn:hover{background:#fff;color:#009a44}
+    .hdr-menu .hdr-btn{background:#e8f7ee;color:#006b30;border-color:#bfe6cd}
+    .hdr-menu .hdr-btn:hover{background:#00B14F;color:#fff}
+    .hdr-menu{border-color:#bfe6cd}
+    .page-wrap{width:min(1180px,calc(100% - 28px));margin:18px auto 30px}
+    .panel{background:transparent;border:0;box-shadow:none;overflow:visible}
+    .panel-head{background:linear-gradient(115deg,#00a84c,#00B14F 60%,#2fc46f);border-radius:20px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,177,79,.22)}
+    .panel-head p{color:#e8fff1}
+    .panel-head .badge{background:rgba(255,255,255,.22)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)}
+    .panel-body{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(20,60,40,.08)}
+    .summary-card{border-radius:18px}
+    .balance-card{background:linear-gradient(135deg,#008c3d,#00B14F 70%,#2fc46f);color:#fff;border:0;box-shadow:0 12px 26px rgba(0,177,79,.28)}
+    .balance-card .summary-label,.balance-card .muted{color:rgba(255,255,255,.88)}
+    .balance-card .summary-value{color:#fff}
+    .balance-card .summary-icon{background:rgba(255,255,255,.22);color:#fff}
+    .balance-card .btn-pink{background:#fff;color:#009a44;font-weight:800}
+    .balance-card .btn-pink:hover{background:#e8f7ee;color:#006b30}
+    .balance-card .btn-pink:disabled{background:rgba(255,255,255,.35);color:rgba(255,255,255,.8)}
+    .balance-card .age-badge{background:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .balance-card #ageBadge .muted{color:rgba(255,255,255,.9)}
+    .count-card{background:#fff;border:1px solid #e3ebe6}
+    .count-card .summary-icon{background:#e8f7ee;color:#00B14F}
+    .count-card .summary-value{color:#1f2a24}
+    .table-wrap{border-radius:16px;border-color:#e3ebe6}
+    .table thead th{background:#f4f8f5;color:#5d7467}
+    .table-hover>tbody>tr:hover>*{--bs-table-hover-bg:#f1fbf5}
+    .status-pill{background:#e8f7ee;color:#006b30}
+    .empty-state i{color:#00B14F}
+    .form-select:focus,.form-control:focus{border-color:#5fd28d;box-shadow:0 0 0 .2rem rgba(0,177,79,.15)}
+    .btn-pink,.pay-modal .btn-pink{border-radius:14px}
+    .pay-modal{border-radius:22px}
+    .pay-accent{background:linear-gradient(90deg,#00B14F,#5fd28d)}
+    .pay-amount{background:#e8f7ee;border-color:#bfe6cd}
+    .pay-amount strong{color:#009a44}
+    .cust-as{background:#e8f7ee;border-color:#bfe6cd}
+    .pin-card{background:#f8fbf9;border-color:#e3ebe6}
+    .nf-panel{border-color:#bfe6cd}
+    .nf-head{color:#009a44}
+    /* desktop: balance + unpaid cards on the left, customer / filter / transactions on the right */
+    @media(min-width:992px){
+      .panel-body:has(#lockedArea[style*="block"]){display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:20px;align-items:start}
+      .panel-body>#custAs,.panel-body>#sellerPick,.panel-body>#message,.panel-body>#pinMsg{grid-column:2}
+      #lockedArea[style*="block"]{display:contents!important}
+      #lockedArea>div:nth-child(1){grid-column:2}
+      #lockedArea>div:nth-child(2){grid-column:1;grid-row:1 / span 10;position:sticky;top:78px;margin:0!important;align-self:start}
+      #lockedArea>div:nth-child(2)>[class*=col-]{width:100%;margin-bottom:14px}
+      #lockedArea>div:nth-child(3),#lockedArea>div:nth-child(4),#lockedArea>div:nth-child(5){grid-column:2}
+    }
+  </style>
+</head>
+<body>
+  <script>window.HAS_HANDOFF = new URLSearchParams(location.search).get('h') || ''; window.HAS_BASE = location.href.replace(/[^\/]*([?#].*)?$/, ''); window.HAS_EMBED = false;
+// remove the one-time hand-over key from the address bar
+if (window.HAS_HANDOFF && history.replaceState) { var _u = new URL(location.href); _u.searchParams.delete('h'); history.replaceState(null, '', _u.pathname + _u.search + _u.hash); }</script>
+  <!-- ===== HAS Store log-in screen (shared by the store page and the E-Lista page) =====
+     This file is included by Index.html and ELista.html (in the new store it is pasted in directly)
+     It gives each page:  HASAuth.user  { email, alias, seller }   HASAuth.token
+                          HASAuth.onLogin(function(user){ ... })   HASAuth.logout()   HASAuth.greeting() -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+<!-- the store logo (used on the log-in screen and in the page headers) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="hasMark" viewBox="20 22 160 160"><rect x="38" y="84" width="124" height="92" rx="8" fill="#c8f0d8"/><rect x="52" y="112" width="50" height="36" rx="6" fill="#fff" stroke="#00B14F" stroke-width="4"/><circle cx="65" cy="130" r="5.5" fill="#FFC24B"/><circle cx="77" cy="130" r="5.5" fill="#00B14F"/><circle cx="89" cy="130" r="5.5" fill="#FFC24B"/><path d="M118 176V132a15 15 0 0 1 30 0V176Z" fill="#00B14F"/><rect x="26" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="55.6" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="85.2" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="114.8" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="144.4" y="54" width="29.6" height="32" fill="#00B14F"/><path d="M26 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M55.6 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M85.2 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M114.8 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M144.4 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><polygon points="48,28 152,28 174,54 26,54" fill="#006b30"/><path d="M100 49l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5Z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<style>
+.has-logo-tile{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e8f7ee;border:1px solid #bfe6cd;flex:0 0 auto}
+.has-logo-tile svg{width:32px;height:32px}
+.has-user-chip{display:none;align-items:center;gap:6px;font-size:13px;font-weight:800;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.has-user-chip.show{display:inline-flex}
+.has-seller-tag{background:#FFC24B;color:#292431;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;letter-spacing:.6px}
+@media(max-width:600px){.has-user-chip{display:none!important}}
+
+#hasLogin{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+  background:radial-gradient(circle at 12% 8%,#bfe6cd 0,transparent 38%),radial-gradient(circle at 92% 92%,#bfe6cd 0,transparent 42%),#e8f7ee;
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#292431}
+#hasLogin[hidden]{display:none}
+#hasLogin .hl-card{width:min(430px,100%);background:#fff;border:1px solid #bfe6cd;border-radius:24px;box-shadow:0 22px 60px rgba(0,177,79,.16);padding:26px 24px 22px;margin:auto}
+#hasLogin .hl-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:16px}
+#hasLogin .hl-brand svg{width:116px;height:116px}
+#hasLogin .hl-has{font-family:'Fredoka','Segoe UI',sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:2px;color:#00B14F;margin-top:6px}
+#hasLogin .hl-sub{font-size:11px;font-weight:800;letter-spacing:3.4px;color:#292431;margin-top:6px}
+#hasLogin h2{font-size:21px;font-weight:850;margin:14px 0 4px;text-align:center;letter-spacing:-.3px}
+#hasLogin .hl-lead{font-size:13.5px;color:#77717e;text-align:center;margin:0 0 14px;line-height:1.55}
+#hasLogin label.hl-l{display:block;font-size:12px;font-weight:800;margin:10px 0 5px}
+#hasLogin input[type=text],#hasLogin input[type=email],#hasLogin input[type=password],#hasLogin input[type=tel]{width:100%;box-sizing:border-box;border:1px solid #e7e0e7;border-radius:12px;padding:12px 13px;font-size:15px;background:#fff;color:#292431;outline:none}
+#hasLogin input:focus{border-color:#00B14F;box-shadow:0 0 0 3px rgba(0,177,79,.14)}
+#hasLogin .hl-pinwrap{position:relative}
+#hasLogin .hl-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#00B14F;font-size:12px;font-weight:800;padding:8px;cursor:pointer}
+#hasLogin .hl-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#4a4452;margin:12px 0 4px;line-height:1.4;cursor:pointer}
+#hasLogin .hl-check input{margin-top:2px;width:17px;height:17px;accent-color:#00B14F;flex:0 0 auto}
+#hasLogin .hl-btn{width:100%;border:0;border-radius:13px;background:#00B14F;color:#fff;font-weight:850;font-size:15px;padding:13px;margin-top:14px;cursor:pointer;letter-spacing:.2px}
+#hasLogin .hl-btn:hover{background:#009a44}
+#hasLogin .hl-btn:disabled{background:#e6e1e6;color:#89828b;cursor:not-allowed}
+#hasLogin .hl-btn.ghost{background:#e8f7ee;color:#00B14F;border:1px solid #bfe6cd}
+#hasLogin .hl-btn.ghost:hover{background:#00B14F;color:#fff}
+#hasLogin .hl-msg{min-height:20px;font-size:13px;font-weight:700;color:#c0173f;margin-top:10px;text-align:center;line-height:1.45;white-space:pre-line}
+#hasLogin .hl-msg.ok{color:#17803d}
+#hasLogin .hl-links{display:flex;flex-direction:column;gap:9px;margin-top:14px;text-align:center}
+#hasLogin .hl-link{border:0;background:none;color:#00B14F;font-weight:800;font-size:13px;cursor:pointer;padding:4px;text-decoration:underline;text-underline-offset:3px}
+#hasLogin .hl-link.hl-flash{animation:hlflash .9s ease 2}
+@keyframes hlflash{50%{background:#e8f7ee;border-radius:8px}}
+#hasLogin .hl-tip{background:#e8f7ee;border:1px solid #bfe6cd;border-left:5px solid #00B14F;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:#3d3644;margin-top:14px}
+#hasLogin .hl-tip + .hl-tip{margin-top:8px}
+#hasLogin .hl-shared{font-size:11.5px;line-height:1.45;color:#7a6f80;margin:-4px 0 10px 2px}
+#hasLogin .hl-tip.wait{background:#fff8e6;border-color:#ffe3a3;border-left-color:#FFC24B}
+#hasLogin .hl-view{display:none}
+#hasLogin .hl-view.show{display:block}
+#hasLogin .hl-center{text-align:center;padding:26px 0 10px}
+#hasLogin .hl-spin{width:34px;height:34px;border:4px solid #bfe6cd;border-top-color:#00B14F;border-radius:50%;margin:0 auto 12px;animation:hlspin .8s linear infinite}
+@keyframes hlspin{to{transform:rotate(360deg)}}
+#hasLogin .hl-hello{font-size:26px;font-weight:900;color:#00B14F;letter-spacing:-.4px;margin:6px 0 4px}
+@media(prefers-reduced-motion:reduce){#hasLogin .hl-spin,#hasLogin .hl-link.hl-flash{animation:none}}
+
+
+/* ===== Desktop log-in layout (wide screens only): green brand panel on the left, form on the right, no scrolling. Phones/tablets keep the layout above. The "Signing you in" and greeting screens keep the single-card design. ===== */
+@media (min-width:1000px){
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)){padding:20px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-card{width:min(1040px,100%);display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:0;padding:0;overflow:hidden;border-radius:28px;align-items:stretch}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand{grid-column:1;grid-row:1 / span 12;margin:0;justify-content:center;padding:30px 28px;color:#fff;
+    background:radial-gradient(circle at 20% 10%,#2fc46f 0,transparent 55%),linear-gradient(160deg,#00B14F 0%,#008c3d 100%);position:relative}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand svg{width:132px;height:132px;background:#fff;border-radius:34px;padding:12px;box-shadow:0 14px 30px rgba(0,60,25,.28)}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-has{color:#fff;font-size:54px;margin-top:14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-sub{color:#d9f5e4;font-size:12px;letter-spacing:3.6px;margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand:after{content:"🛒  Order from your desk\A 💳  Pay later with E-Lista\A 🎁  Win raffle vouchers";white-space:pre-line;margin-top:30px;text-align:left;font-size:14.5px;font-weight:800;line-height:2.1;color:#fff;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:10px 20px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view{grid-column:2;padding:26px 40px 22px;align-self:center}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view.show{display:block}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) h2{text-align:left;font-size:26px;margin:0 0 2px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-lead{text-align:left;margin:0 0 6px;font-size:14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) label.hl-l{margin:9px 0 4px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=text],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=email],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=password],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=tel]{padding:11px 13px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-btn{margin-top:10px;padding:12px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-check{margin:9px 0 2px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-shared{margin:0 0 4px 26px;font-size:11.5px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-msg{min-height:0;margin-top:6px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-links{flex-direction:row;justify-content:space-between;gap:10px;margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-tip{margin-top:10px;padding:8px 12px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) #hlLoading .hl-center{padding:60px 0}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) #hlInstall{display:none!important}
+}
+@media (min-width:1000px) and (max-height:700px){
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand svg{width:104px;height:104px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-has{font-size:44px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand:after{margin-top:18px;line-height:1.8}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view{padding:16px 36px 14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) h2{font-size:23px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-lead{display:none}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) label.hl-l{margin:6px 0 3px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-btn{margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-tip{margin-top:6px}
+}
+</style>
+
+<div id="hasLogin" role="dialog" aria-modal="true" aria-labelledby="hlTitle">
+  <div class="hl-card">
+    <div class="hl-brand">
+      <svg role="img" aria-label="HAS Mini Sari-Sari Store logo"><use href="#hasMark"></use></svg>
+      <div class="hl-has">HAS</div>
+      <div class="hl-sub">MINI SARI-SARI STORE</div>
+    </div>
+
+    <!-- checking a saved log-in -->
+    <div class="hl-view show" id="hlLoading">
+      <div class="hl-center"><div class="hl-spin"></div><div class="hl-lead" style="margin:0">Signing you in...</div></div>
+    </div>
+
+    <!-- 1. log in (default) -->
+    <form class="hl-view" id="hlLogin" onsubmit="HASAuthUI.doLogin();return false" autocomplete="on">
+      <h2 id="hlTitle">Welcome back!</h2>
+      <p class="hl-lead">Log in with your registered email and PIN to start shopping.</p>
+      <label class="hl-l" for="hlEmail">Registered email</label>
+      <input id="hlEmail" name="username" type="email" inputmode="email" autocomplete="username" placeholder="name@hannresorts.com">
+      <label class="hl-l" for="hlPin">PIN</label>
+      <div class="hl-pinwrap">
+        <input id="hlPin" name="password" type="password" inputmode="numeric" maxlength="10" autocomplete="current-password" placeholder="Your PIN" style="padding-right:62px">
+        <button type="button" class="hl-eye" onclick="HASAuthUI.eye('hlPin',this)">Show</button>
+      </div>
+      <label class="hl-check"><input type="checkbox" id="hlRemLogin"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+      <button type="submit" class="hl-btn" id="hlLoginBtn">Log in</button>
+      <div class="hl-priv">🔒 By logging in, you agree that the Store may collect and use your <b>email, alias and PIN</b> only to run your account. We do not sell or share your information. <button type="button" class="hl-link" onclick="HASAuthUI.priv(true)">Read the Privacy Notice</button></div>
+      <div class="hl-tip" id="hlInstall" style="display:none">📲 <b>Add the store to your phone</b><div id="hlInstallSteps" style="margin-top:4px"></div><button type="button" class="hl-link" style="padding:6px 0 0" onclick="HASInstallTip.done()">Got it</button></div>
+      <label class="hl-check hl-visit"><input type="checkbox" id="hlVisit" onchange="if(this.checked)HASAuthUI.visit()"><span>👀 Visit the site? Tick here to browse (view only)</span></label>
+      <div class="hl-msg" id="hlLoginMsg" role="alert"></div>
+      <div class="hl-links">
+        <button type="button" class="hl-link" id="hlToSetup" onclick="HASAuthUI.show('hlSetup')">Already registered, but PIN not yet set up?</button>
+        <button type="button" class="hl-link" onclick="HASAuthUI.show('hlRegister')">New customer? Register here</button>
+      </div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </form>
+
+    <!-- 2. set up a PIN (registered email, no PIN yet): email a code first -->
+    <div class="hl-view" id="hlSetup">
+      <h2>Set up your PIN</h2>
+      <p class="hl-lead">Already registered? We will email a 6-digit code to confirm it is you. Then you can choose your PIN.</p>
+      <label class="hl-l" for="hlSetEmail">Registered email</label>
+      <input id="hlSetEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@hannresorts.com">
+      <button type="button" class="hl-btn ghost" id="hlSendCode" onclick="HASAuthUI.sendCode()">Send code to my email</button>
+      <div class="hl-tip wait" id="hlWait" style="display:none">⏳ <b>Please be patient.</b> The code can take <b>1 to 2 minutes</b> to arrive. Wait at least 1-2 minutes before asking for another one, and check your <b>Spam / Junk</b> folder too.</div>
+      <div id="hlSetFields" style="display:none">
+        <label class="hl-l" for="hlCode">6-digit code from your email</label>
+        <input id="hlCode" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
+        <label class="hl-l" for="hlNewPin">Choose a PIN (4 to 10 digits)</label>
+        <input id="hlNewPin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Choose a PIN">
+        <label class="hl-l" for="hlNewPin2">Confirm PIN</label>
+        <input id="hlNewPin2" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Confirm PIN">
+        <label class="hl-check"><input type="checkbox" id="hlRemSetup"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+        <label class="hl-check"><input type="checkbox" id="hlAgreeSetup"><span>I have read the <button type="button" class="hl-link" style="padding:0;font-size:13px" onclick="HASAuthUI.priv(true)">Privacy Notice</button> and I agree to the collection and use of my email, alias and PIN.</span></label>
+        <button type="button" class="hl-btn" id="hlSavePin" onclick="HASAuthUI.savePin()">Save PIN and log in</button>
+      </div>
+      <div class="hl-msg" id="hlSetMsg" role="alert"></div>
+      <div class="hl-links"><button type="button" class="hl-link" onclick="HASAuthUI.show('hlLogin')">← Back to log in</button></div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </div>
+
+    <!-- 3. new customer -->
+    <div class="hl-view" id="hlRegister">
+      <h2>New customer</h2>
+      <p class="hl-lead">Create your account with your email, a nickname and a PIN. That is all.</p>
+      <label class="hl-l" for="hlRegEmail">Email</label>
+      <input id="hlRegEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@hannresorts.com">
+      <label class="hl-l" for="hlRegAlias">Alias / nickname</label>
+      <input id="hlRegAlias" type="text" maxlength="30" autocomplete="nickname" placeholder="How should we call you?">
+      <label class="hl-l" for="hlRegPin">PIN (4 to 10 digits)</label>
+      <input id="hlRegPin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Choose a PIN">
+      <label class="hl-l" for="hlRegPin2">Confirm PIN</label>
+      <input id="hlRegPin2" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Confirm PIN">
+      <label class="hl-check"><input type="checkbox" id="hlRemReg"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+      <label class="hl-check"><input type="checkbox" id="hlAgreeReg"><span>I have read the <button type="button" class="hl-link" style="padding:0;font-size:13px" onclick="HASAuthUI.priv(true)">Privacy Notice</button> and I agree to the collection and use of my email, alias and PIN.</span></label>
+      <button type="button" class="hl-btn" id="hlRegBtn" onclick="HASAuthUI.doRegister()">Register and log in</button>
+      <div class="hl-msg" id="hlRegMsg" role="alert"></div>
+      <div class="hl-links"><button type="button" class="hl-link" onclick="HASAuthUI.show('hlLogin')">← Back to log in</button></div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </div>
+
+    <!-- greeting after a successful log-in -->
+    <div class="hl-view" id="hlHello">
+      <div class="hl-center">
+        <div class="hl-hello" id="hlHelloText">Good day!</div>
+        <div class="hl-lead" style="margin:0" id="hlHelloSub">Opening the store...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+#hasVisitPop{position:fixed;inset:0;z-index:100000;background:rgba(41,36,49,.55);display:none;align-items:center;justify-content:center;padding:16px;font-family:'Segoe UI',Arial,sans-serif}
+#hasVisitPop.show{display:flex}
+#hasVisitPop .vp-card{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#292431}
+#hasVisitPop .vp-ico{font-size:40px}
+#hasVisitPop h3{margin:6px 0 8px;font-size:20px;font-weight:800;color:#00B14F}
+#hasVisitPop p{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:#4b4552}
+#hasVisitPop button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+#hasVisitPop .vp-go{background:#00B14F;color:#fff}
+#hasVisitPop .vp-later{background:#e8f7ee;color:#009a44}
+#hasLogin .hl-visit{margin-top:12px;padding-top:12px;border-top:1px dashed #bfe6cd}
+#hasLogin .hl-priv{margin-top:12px;font-size:12px;line-height:1.5;color:#6b6472}
+#hasLogin .hl-priv .hl-link{font-size:12px;padding:0}
+#hasPrivPop{position:fixed;inset:0;z-index:100001;background:rgba(41,36,49,.6);display:none;align-items:center;justify-content:center;padding:14px;font-family:'Segoe UI',Arial,sans-serif}
+#hasPrivPop.show{display:flex}
+#hasPrivPop .pv-card{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#292431}
+#hasPrivPop .pv-head{padding:18px 22px 8px}
+#hasPrivPop h3{margin:0;font-size:18px;color:#009a44}
+#hasPrivPop .pv-sub{font-size:12px;color:#6b6472;margin-top:2px}
+#hasPrivPop #hpvBody{padding:6px 22px 8px;overflow-y:auto;font-size:13.5px;line-height:1.6}
+#hasPrivPop #hpvBody h4{margin:14px 0 4px;font-size:13.5px;color:#00B14F}
+#hasPrivPop #hpvBody p,#hasPrivPop #hpvBody ul{margin:0 0 6px}
+#hasPrivPop #hpvBody ul{padding-left:20px}
+#hasPrivPop .pv-foot{padding:10px 22px 18px}
+#hasPrivPop .pv-foot button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;background:#00B14F;color:#fff}
+</style>
+<div id="hasPrivPop" role="dialog" aria-modal="true" aria-labelledby="hpvTitle">
+  <div class="pv-card">
+    <div class="pv-head"><h3 id="hpvTitle">Privacy Notice – HAS Mini Sari-Sari Store</h3><div class="pv-sub">In line with the Data Privacy Act of 2012 (Republic Act No. 10173)</div></div>
+    <div id="hpvBody">
+      <h4>Who we are</h4><p>HAS Mini Sari-Sari Store is a small office store run by Harold Salazar (&ldquo;the Store&rdquo;). Harold is the person in charge of your information.</p>
+      <h4>What we collect</h4><ul><li>Your <b>email address</b>, your <b>alias</b> and your <b>PIN</b>.</li><li>Your activity in the Store: orders, E-Lista balance and payments, Advances, vouchers, raffle entries, item requests and chat messages with the seller.</li></ul>
+      <h4>Why we collect it</h4><p>Only to run the Store: to log you in, prepare and record your orders, track what you owe or have paid, send you order and balance notices (including E-Lista reminders on the 15th and 30th), run the raffle and answer your messages.</p>
+      <h4>How we protect it</h4><ul><li>Your PIN is stored in scrambled (hashed) form. It is not saved as plain numbers.</li><li>Only the Store owner can see customer records, and only for running the Store.</li><li>Your data is kept in Google Sheets and Google Apps Script, so it is stored on Google&rsquo;s servers. Store alerts (for example, new orders) reach the owner by email and a private messaging channel.</li></ul>
+      <h4>Who sees it</h4><p>The Store owner. We do <b>not</b> sell your information or give it to other people or companies, except where the law requires it. Please keep your PIN private and never share it.</p>
+      <h4>How long we keep it</h4><p>For as long as you use the Store. Order and activity records are kept for the Store&rsquo;s accounting. Email logs are cleared regularly.</p>
+      <h4>Your rights</h4><p>You may ask to see your information, correct it, ask us to stop using it or delete it, or take back your consent at any time. Deleting your account may not be possible while you still have an unpaid E-Lista balance. You also have the right to file a complaint with the National Privacy Commission (privacy.gov.ph).</p>
+      <h4>Contact</h4><p>Harold Salazar, harold.salazar@hannresorts.com, or see him at his workstation.</p>
+      <h4>Your consent</h4><p>By logging in or registering, you confirm that you have read this notice and agree to the collection and use of your information as described above.</p>
+      <p class="pv-sub" style="margin-top:10px"><i>Last updated: December 2026</i></p>
+    </div>
+    <div class="pv-foot"><button type="button" onclick="HASAuthUI.priv(false)">Close</button></div>
+  </div>
+</div>
+<div id="hasVisitPop" role="dialog" aria-modal="true" aria-labelledby="hvpTitle">
+  <div class="vp-card">
+    <div class="vp-ico">👀</div>
+    <h3 id="hvpTitle">You are browsing as a visitor</h3>
+    <p id="hvpText">Visitors can only look around. If you want to order, please create an account now on the log-in page.</p>
+    <button type="button" class="vp-go" onclick="HASAuth.logout(true)">Create my account now</button>
+    <button type="button" class="vp-later" id="hvpLater">Keep browsing</button>
+  </div>
+</div>
+<script>
+(function () {
+  const KEY = 'hasSession', LAST = 'hasLastEmail';
+  const $ = id => document.getElementById(id);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PIN_RE = /^\d{4,10}$/;
+
+  const Auth = window.HASAuth = {
+    user: null,
+    token: '',
+    _fns: [],
+    onLogin(fn) { this._fns.push(fn); if (this.user) fn(this.user); },
+    greeting() {
+      const h = new Date().getHours();
+      return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + (this.user ? this.user.alias || 'friend' : 'friend');
+    },
+    // Visitors (view only) get this reminder instead of ordering / E-Lista / item requests
+    visitorPopup(what, onClose) {
+      const texts = {
+        order: 'Visitors can only look around, so you cannot place an order yet. If you want to order, please create an account now on the log-in page.',
+        elista: 'E-Lista is only for registered customers. If you want to order and view your E-Lista balance, please create an account now on the log-in page.',
+        request: 'Requests are only for registered customers. Please create an account now on the log-in page first.',
+        orders: 'My Orders is only for registered customers. Please create an account now on the log-in page to place and track your orders.',
+        chat: 'Chat is only for registered customers. Please create an account now on the log-in page to message the store.'
+      };
+      $('hvpText').textContent = texts[what] || texts.order;
+      $('hasVisitPop').classList.add('show');
+      $('hvpLater').textContent = onClose ? 'Back to the store' : 'Keep browsing';
+      $('hvpLater').onclick = () => { $('hasVisitPop').classList.remove('show'); if (onClose) onClose(); };
+    },
+    logout(toRegister) {
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (toRegister) sessionStorage.setItem('hasGoRegister', '1'); } catch (e) {}
+      // go back to the clean store address (inside Apps Script a plain reload only shows a blank frame)
+      const base = window.HAS_BASE || '';
+      if (base) { hasNav(base); }
+      else location.reload();
+    },
+    // Seller only: opens this page in a phone-sized window, so you can see what customers see on their phones
+    preview(page) {
+      const w = window.open('', 'hasMobilePreview', 'popup=yes,width=412,height=880,left=80,top=40');   // opened at once so the browser allows it
+      if (!w) { alert('Your browser blocked the pop-up window. Please allow pop-ups for this site and tap the button again.'); return false; }
+      const base = window.HAS_BASE || '';
+      const url = base + (page ? '?page=' + page : '');
+      const go = u => { try { w.location.href = u; w.focus(); } catch (e) { w.close(); } };
+      if (!this.token || !base) { go(url || location.href); return false; }
+      google.script.run
+        .withSuccessHandler(h => go(url + (url.indexOf('?') > -1 ? '&' : '?') + 'h=' + encodeURIComponent(h)))
+        .withFailureHandler(() => go(url))
+        .createHandoff(this.token);
+      return false;
+    },
+    // Opens another page of the store (Store / E-Lista) and keeps you logged in there
+    link(a) {
+      const url = a.href;
+      const nav = u => hasNav(u);
+      if (!this.token) { nav(url); return false; }
+      if (this.user && this.user.viewer && /page=elista/.test(url)) { this.visitorPopup('elista'); return false; }
+      google.script.run
+        .withSuccessHandler(h => nav(url + (url.indexOf('?') > -1 ? '&' : '?') + 'h=' + encodeURIComponent(h)))
+        .withFailureHandler(() => nav(url))
+        .createHandoff(this.token);
+      return false;
+    }
+  };
+
+  // Opens a store address in the whole window. Inside the GitHub page (HAS_EMBED) it asks that page to load it in its frame instead,
+  // so people stay on the GitHub address.
+  window.hasNav = function (u) {
+    if (window.HAS_EMBED) {
+      if (u.indexOf('embed=1') === -1) u += (u.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+      try { window.top.postMessage({ hasNav: u }, '*'); return; } catch (e) {}
+    }
+    try { window.top.location.href = u; } catch (e) { window.open(u, '_top'); }
+  };
+
+  function readStored() {
+    try { return JSON.parse(sessionStorage.getItem(KEY) || 'null') || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function writeStored(token, remember, email) {
+    try {
+      localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+      (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify({ t: token }));
+      if (remember && email) localStorage.setItem(LAST, email); else localStorage.removeItem(LAST);
+    } catch (e) {}
+  }
+  function lastEmail() { try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; } }
+
+  function showView(id) {
+    ['hlLoading', 'hlLogin', 'hlSetup', 'hlRegister', 'hlHello'].forEach(v => $(v).classList.toggle('show', v === id));
+    const first = { hlLogin: 'hlEmail', hlSetup: 'hlSetEmail', hlRegister: 'hlRegEmail' }[id];
+    if (first) {
+      const typed = ($('hlEmail').value || $('hlSetEmail').value || $('hlRegEmail').value || '').trim();
+      if (typed) { ['hlEmail', 'hlSetEmail', 'hlRegEmail'].forEach(f => { if (!$(f).value) $(f).value = typed; }); }
+      setTimeout(() => { try { $(id === 'hlLogin' && $('hlEmail').value ? 'hlPin' : first).focus(); } catch (e) {} }, 60);
+    }
+  }
+  function msg(id, text, ok) { const el = $(id); el.textContent = text || ''; el.className = 'hl-msg' + (ok ? ' ok' : ''); }
+  function err(e, fallback) { return (e && e.message) || fallback; }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+
+  function finish(sess, remember, withHello) {
+    Auth.token = sess.token;
+    Auth.user = { email: sess.email, alias: sess.alias || '', seller: !!sess.seller, viewer: !!sess.viewer };
+    if (Auth.user.viewer) remember = false;   // the shared visitor account is never saved on the device
+    writeStored(sess.token, remember, sess.email);
+    const open = () => {
+      $('hasLogin').hidden = true;
+      document.body.style.overflow = '';
+      Auth._fns.forEach(fn => { try { fn(Auth.user); } catch (e) { if (window.console) console.error(e); } });
+    };
+    if (withHello) {
+      $('hlHelloText').textContent = Auth.greeting() + '! 👋';
+      $('hlHelloSub').textContent = Auth.user.seller ? 'Seller access is on. Opening the store...' : Auth.user.viewer ? 'Visitor mode: view only. Opening the store...' : 'Opening the store...';
+      showView('hlHello');
+      setTimeout(open, 1300);
+    } else {
+      open();
+    }
+  }
+
+  const UI = window.HASAuthUI = {
+    show: showView,
+    priv(on) { const el = $('hasPrivPop'); el.classList.toggle('show', !!on); if (on) { const b = $('hpvBody'); if (b) b.scrollTop = 0; } },
+    eye(id, btn) { const i = $(id); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show'; },
+
+    doLogin() {
+      const email = $('hlEmail').value.trim(), pin = $('hlPin').value.trim();
+      if (!EMAIL_RE.test(email) && email !== '12345') { msg('hlLoginMsg', 'Please enter your registered email.'); return; }
+      if (!pin) { msg('hlLoginMsg', 'Please enter your PIN.'); return; }
+      const remember = $('hlRemLogin').checked, btn = $('hlLoginBtn');
+      busy(btn, true, 'Logging in...'); msg('hlLoginMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Log in'); $('hlPin').value = ''; if (s.viewer) $('hlEmail').value = ''; finish(s, remember, true); })
+        .withFailureHandler(e => {
+          busy(btn, false, 'Log in');
+          if ($('hlEmail').value.trim() === '12345') { $('hlEmail').value = ''; $('hlPin').value = ''; }
+          const m = err(e, 'Unable to log in. Please try again.');
+          if (/set up your PIN/i.test(m)) {
+            msg('hlLoginMsg', 'You have not set up your PIN yet. Please tap "Already registered, but PIN not yet set up?" below.');
+            const l = $('hlToSetup'); l.classList.remove('hl-flash'); void l.offsetWidth; l.classList.add('hl-flash');
+          } else if (/not registered/i.test(m)) {
+            msg('hlLoginMsg', m + '\nNew here? Tap "New customer? Register here" below.');
+          } else { msg('hlLoginMsg', m); }
+        })
+        .login(email, pin, remember);
+    },
+
+    // "Visit the site?" tick box: fills in the shared visitor account and logs in
+    visit() {
+      $('hlEmail').value = '12345'; $('hlPin').value = '12345'; $('hlRemLogin').checked = false;
+      UI.doLogin();
+      setTimeout(() => { $('hlVisit').checked = false; }, 400);
+    },
+
+    sendCode() {
+      const email = $('hlSetEmail').value.trim();
+      if (!EMAIL_RE.test(email)) { msg('hlSetMsg', 'Please enter your registered email.'); return; }
+      const btn = $('hlSendCode');
+      busy(btn, true, 'Sending...'); msg('hlSetMsg', '');
+      google.script.run
+        .withSuccessHandler(() => {
+          $('hlSetFields').style.display = 'block';
+          $('hlWait').style.display = 'block';
+          msg('hlSetMsg', 'Code sent! Please check your email (and Spam / Junk).', true);
+          let left = 60; btn.textContent = 'Send again in ' + left + 's';
+          const t = setInterval(() => {
+            left--;
+            if (left <= 0) { clearInterval(t); busy(btn, false, 'Send the code again'); }
+            else btn.textContent = 'Send again in ' + left + 's';
+          }, 1000);
+          setTimeout(() => { try { $('hlCode').focus(); } catch (e) {} }, 60);
+        })
+        .withFailureHandler(e => { busy(btn, false, 'Send code to my email'); msg('hlSetMsg', err(e, 'Unable to send the code.')); })
+        .sendPinSetupCode(email);
+    },
+
+    savePin() {
+      const email = $('hlSetEmail').value.trim(), code = $('hlCode').value.trim();
+      const p1 = $('hlNewPin').value.trim(), p2 = $('hlNewPin2').value.trim();
+      if (!/^\d{6}$/.test(code)) { msg('hlSetMsg', 'Please enter the 6-digit code from your email.'); return; }
+      if (!PIN_RE.test(p1)) { msg('hlSetMsg', 'Your PIN must be 4 to 10 digits (numbers only).'); return; }
+      if (p1 !== p2) { msg('hlSetMsg', 'The two PINs do not match.'); return; }
+      if (!$('hlAgreeSetup').checked) { msg('hlSetMsg', 'Please tick the box to confirm you agree to the Privacy Notice.'); return; }
+      const remember = $('hlRemSetup').checked, btn = $('hlSavePin');
+      busy(btn, true, 'Saving...'); msg('hlSetMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Save PIN and log in'); finish(s, remember, true); })
+        .withFailureHandler(e => { busy(btn, false, 'Save PIN and log in'); msg('hlSetMsg', err(e, 'Unable to save the PIN.')); })
+        .setupPin(email, code, p1, remember);
+    },
+
+    doRegister() {
+      const email = $('hlRegEmail').value.trim(), alias = $('hlRegAlias').value.trim().replace(/\s+/g, ' ');
+      const p1 = $('hlRegPin').value.trim(), p2 = $('hlRegPin2').value.trim();
+      if (!EMAIL_RE.test(email)) { msg('hlRegMsg', 'Please enter a valid email address.'); return; }
+      if (alias.length < 2) { msg('hlRegMsg', 'Please enter your alias or nickname.'); return; }
+      if (!PIN_RE.test(p1)) { msg('hlRegMsg', 'Your PIN must be 4 to 10 digits (numbers only).'); return; }
+      if (p1 !== p2) { msg('hlRegMsg', 'The two PINs do not match.'); return; }
+      if (!$('hlAgreeReg').checked) { msg('hlRegMsg', 'Please tick the box to confirm you agree to the Privacy Notice.'); return; }
+      const remember = $('hlRemReg').checked, btn = $('hlRegBtn');
+      busy(btn, true, 'Creating your account...'); msg('hlRegMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Register and log in'); finish(s, remember, true); })
+        .withFailureHandler(e => { busy(btn, false, 'Register and log in'); msg('hlRegMsg', err(e, 'Unable to register. Please try again.')); })
+        .registerCustomer(email, alias, p1, remember);
+    }
+  };
+
+  // ---- start: handoff from the other page, or a saved log-in, or show the log-in form ----
+  document.body.style.overflow = 'hidden';
+  const saved = lastEmail();
+  if (saved) { $('hlEmail').value = saved; $('hlRemLogin').checked = true; }
+
+  function showLogin() { showView('hlLogin'); }
+  function trySaved() {
+    try { if (sessionStorage.getItem('hasGoRegister')) { sessionStorage.removeItem('hasGoRegister'); showView('hlRegister'); return; } } catch (e) {}
+    const s = readStored();
+    if (!s || !s.t) { showLogin(); return; }
+    google.script.run
+      .withSuccessHandler(p => finish({ token: s.t, email: p.email, alias: p.alias, seller: p.seller, viewer: p.viewer }, !!(function () { try { return localStorage.getItem(KEY); } catch (e) { return false; } })(), false))
+      .withFailureHandler(() => { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} showLogin(); })
+      .whoAmI(s.t);
+  }
+
+  if (window.HAS_HANDOFF) {
+    google.script.run
+      .withSuccessHandler(s => finish(s, !!s.remember, false))
+      .withFailureHandler(() => trySaved())
+      .exchangeHandoff(window.HAS_HANDOFF);
+  } else {
+    trySaved();
+  }
+})();
+</script>
+<script>
+window.HASInstallTip = (function () {
+  var KEY = 'hasInstallTip';
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  function show() {
+    var box = document.getElementById('hlInstall'), st = document.getElementById('hlInstallSteps');
+    if (!box || seen() || standalone() || !window.HAS_EMBED) return;   // only on the GitHub link (it carries the icon)
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
+    var a = '<b>iPhone:</b> tap Share, then <b>Add to Home Screen</b>.', b = '<b>Android:</b> tap &#8942;, then <b>Add to Home screen</b>.';
+    st.innerHTML = ios ? a : and ? b : a + '<br>' + b;
+    box.style.display = '';
+  }
+  function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} var box = document.getElementById('hlInstall'); if (box) box.style.display = 'none'; }
+  setTimeout(show, 300);
+  return { done: done };
+})();
+</script>
+<!-- ===== NEW STORE PREVIEW BANNER (removed at the switch-over) ===== -->
+<style>#v2Banner{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#FFC24B;color:#292431;font:800 13px 'Segoe UI',Arial,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;pointer-events:none}</style>
+<div id="v2Banner">🧪 New store preview · Phase 4 · E-Lista</div>
+
+  <header class="topbar d-flex align-items-center justify-content-between gap-2" style="position:sticky">
+    <div class="brand"><span class="has-logo-tile"><svg role="img" aria-label="HAS logo"><use href="#hasMark"></use></svg></span><span>HAS Mini Sari-Sari Store</span></div>
+    <div class="d-flex align-items-center gap-2">
+      <span id="userChip" class="has-user-chip"></span>
+      <button type="button" id="bellBtn" class="hdr-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications">🔔<span class="nf-badge" id="nfBadge"></span></button>
+      <a id="storeLink" class="hdr-btn" onclick="return HASAuth.link(this)" href="./" target="_top" aria-label="Store" title="Store">🛒 <span class="hdr-label">Store</span></a>
+      <button type="button" id="menuBtn" class="hdr-btn hdr-menubtn" aria-label="Menu" aria-expanded="false" aria-controls="hdrMenu">☰</button>
+      <div id="hdrMenu" class="hdr-menu">
+      <span id="menuChip" class="menu-chip"></span>
+      <button type="button" id="mobileViewBtn" class="hdr-btn" style="display:none" onclick="return HASAuth.preview('elista')" title="See this page the way customers see it on a phone">📱 <span class="hdr-label">Mobile view</span></button>
+      <a id="sellerLink" class="hdr-btn" style="display:none" onclick="return HASAuth.link(this)" href="SellerCode.html" target="_top">🛠️ <span class="hdr-label">Seller Portal</span></a>
+      <button type="button" id="logoutBtn" class="hdr-btn" style="display:none" onclick="HASAuth.logout()">🔓 <span class="hdr-label">Log out</span></button>
+      <span id="verTag" style="display:block;font-size:11px;opacity:.55;text-align:center;padding:6px 4px 2px"></span>
+<script>try{google.script.run.withSuccessHandler(function(v){var e=document.getElementById("verTag");if(e&&v)e.textContent="Version "+v;}).appVersion();}catch(x){}</script>
+      </div>
+    </div>
+  </header>
+  <div class="nf-panel" id="nfPanel" role="dialog" aria-label="Notifications"></div>
+<script>
+(function(){
+  var b=document.getElementById('menuBtn'),m=document.getElementById('hdrMenu'),c=document.getElementById('userChip'),mc=document.getElementById('menuChip');
+  if(!b||!m)return;
+  function set(o){m.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.innerHTML=o?'\u2715':'\u2630';}
+  b.addEventListener('click',function(e){e.stopPropagation();set(!m.classList.contains('open'));});
+  m.addEventListener('click',function(e){if(e.target.closest('a,button'))set(false);});
+  document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+  
+  function sync(){if(c&&mc)mc.innerHTML=c.innerHTML;}
+  if(c&&window.MutationObserver){new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});}
+  sync();
+})();
+</script>
+
+
+  <main class="page-wrap">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h1><i class="bi bi-wallet2 me-2"></i>My E-Lista Balance</h1>
+          <p>Review your unpaid E-Lista purchases in one place.</p>
+        </div>
+        <span class="badge rounded-pill text-bg-light text-danger px-3 py-2">Account Portal</span>
+      </div>
+
+      <div class="panel-body">
+        <div id="custAs" class="cust-as mb-2" style="display:none"></div>
+        <div id="sellerPick" class="row g-3 align-items-end" style="display:none">
+          <div class="col-12">
+            <label for="customerSearch" class="field-label">Search Customer <span class="text-danger fw-normal">(seller access)</span></label>
+            <div class="cs-wrap">
+              <input id="customerSearch" type="text" class="form-control" placeholder="Loading registered customers..." autocomplete="off" disabled>
+              <button type="button" class="cs-clear" id="csClear" aria-label="Clear" style="display:none">&times;</button>
+              <input type="hidden" id="customerSelect" value="">
+              <div id="csList" class="cs-list" style="display:none" role="listbox"></div>
+            </div>
+            <div class="form-text">As the seller, type a name or email, then choose the customer whose balance you want to view.</div>
+          </div>
+        </div>
+
+        <div id="message" class="alert d-none mt-3 mb-0" role="alert"></div>
+
+        <div id="pinMsg" class="pin-msg" role="alert" style="display:none"></div>
+        <div id="lockedArea" style="display:none">
+        <div class="row g-3 align-items-end mt-1">
+          <div class="col-12 col-md-5">
+            <label for="startDate" class="field-label">From Date <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="date" id="startDate" class="form-control" onchange="loadBalance()">
+          </div>
+          <div class="col-12 col-md-5">
+            <label for="endDate" class="field-label">To Date <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="date" id="endDate" class="form-control" onchange="loadBalance()">
+          </div>
+          <div class="col-12 col-md-2 d-grid">
+            <button type="button" class="btn btn-pink" onclick="loadBalance(true)"><i class="bi bi-funnel me-1"></i>Filter</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-md-6">
+            <div class="summary-card balance-card">
+              <div class="summary-icon"><i class="bi bi-wallet2"></i></div>
+              <div class="summary-label">Outstanding E-Lista Balance</div>
+              <div class="summary-value" id="totalBalance">₱0.00</div>
+              <div id="ageBadge" style="display:none"></div>
+              <div class="muted mt-2" id="balanceCaption">Select a customer to view unpaid purchases.</div>
+              <button type="button" id="payBtn" class="btn btn-pink mt-3 px-4" onclick="openPay()" disabled>
+                <i class="bi bi-qr-code me-1"></i>Pay balance
+              </button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="summary-card count-card">
+              <div class="summary-icon"><i class="bi bi-receipt"></i></div>
+              <div class="summary-label">Unpaid Transactions</div>
+              <div class="summary-value" id="transactionCount">0</div>
+              <div class="muted mt-2">E-Lista transactions matching your selected filters</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-3">
+          <div>
+            <h2 class="section-title">Outstanding Transactions</h2>
+            <div class="muted mt-1" id="resultCaption">Only E-Lista transactions with Unpaid status are shown.</div>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" onclick="resetDates()"><i class="bi bi-arrow-counterclockwise me-1"></i>Clear dates</button>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr>
+                <th>Date / Age</th><th>Product</th><th>Qty</th><th>Invoice</th><th>Order No.</th><th class="text-end">Amount</th><th>Status</th>
+              </tr></thead>
+              <tbody id="transactionsBody">
+                <tr><td colspan="7"><div class="empty-state"><i class="bi bi-person-lines-fill"></i>Select a customer to view their balance.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
+          <span class="footnote"><i class="bi bi-info-circle me-1"></i>Balances are based on the Sales sheet and its transaction status.</span>
+          <span class="footnote">HAS Mini Sari-Sari Store</span>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pay balance popup -->
+  <div id="payBackdrop" class="pay-backdrop" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="pay-modal">
+      <div class="pay-accent"></div>
+      <div class="pay-content">
+        <h2 id="payTitle">Pay your balance</h2>
+        <div class="muted">Choose how you would like to pay.</div>
+        <div class="pay-amount"><span>Amount to pay</span><strong id="payAmount">₱0.00</strong></div>
+        <select id="payMethod" class="form-select" onchange="showPayQR()" aria-label="Payment method">
+          <option value="">-- Select payment method --</option>
+          <option value="GoTyme">GoTyme</option>
+          <option value="UBP">UBP</option>
+          <option value="Maya">Maya</option>
+        </select>
+        <div id="payQR" class="pay-qr">
+          <img id="payQRImg" src="" alt="Payment QR code">
+          <div class="fw-bold mt-2">Scan QR to pay</div>
+        </div>
+        <button type="button" id="payNotifyBtn" class="btn btn-pink w-100 mt-3" style="display:none" onclick="notifyPaid()"><i class="bi bi-send me-1"></i>I've paid — notify seller</button>
+        <div id="payStatus" class="pay-status" role="status"></div>
+        <p class="pay-note">After paying, tap "I've paid" to notify Harold. Your balance here updates once he confirms your payment.</p>
+      </div>
+      <div class="pay-actions d-grid">
+        <button type="button" class="btn btn-pink" onclick="closePay()">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  
+  const storeLink = document.getElementById('storeLink');
+  const storeBase = storeLink.getAttribute('href');
+  const sellerLink = document.getElementById('sellerLink');
+  const sellerBase = sellerLink.getAttribute('href');
+
+  let customerList = [];
+  let currentBalance = 0;
+  const QR_CODES = {
+    'GoTyme': 'https://drive.google.com/thumbnail?id=1exPMQHvK0n5vM3_P7P7PwOT4vItpOkt2&sz=w1000',
+    'UBP': 'https://drive.google.com/thumbnail?id=14hAwBLENlR_nnHaIEucDZ6fWfK-iYJxp&sz=w1000',
+    'Maya': 'https://drive.google.com/thumbnail?id=1FYrrAUqdI9o_E9STiV4kK5LiMGCDOfD3&sz=w1000'
+  };
+  const money = value => new Intl.NumberFormat('en-PH', { style:'currency', currency:'PHP' }).format(Number(value) || 0);
+  const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  function showMessage(text, type) {
+    const el = document.getElementById('message');
+    el.className = 'alert alert-' + (type || 'info') + ' mt-3 mb-0';
+    el.textContent = text;
+  }
+  function hideMessage() {
+    const el = document.getElementById('message');
+    el.className = 'alert d-none mt-3 mb-0';
+    el.textContent = '';
+  }
+  function setLoading(isLoading) {
+    document.querySelector('.panel-body').classList.toggle('loading', isLoading);
+  }
+
+  /* Pay balance popup */
+  function updatePayButton() {
+    document.getElementById('payBtn').disabled = !(currentBalance > 0);
+  }
+  function openPay() {
+    if (!(currentBalance > 0)) return;
+    document.getElementById('payAmount').textContent = money(currentBalance);
+    document.getElementById('payMethod').value = '';
+    showPayQR();
+    document.getElementById('payBackdrop').classList.add('show');
+  }
+  function closePay() {
+    document.getElementById('payBackdrop').classList.remove('show');
+  }
+  function showPayQR() {
+    const method = document.getElementById('payMethod').value;
+    const box = document.getElementById('payQR');
+    const notifyBtn = document.getElementById('payNotifyBtn');
+    const status = document.getElementById('payStatus');
+    notifyBtn.disabled = false;
+    notifyBtn.innerHTML = '<i class="bi bi-send me-1"></i>I\'ve paid — notify seller';
+    status.className = 'pay-status';
+    status.textContent = '';
+    if (QR_CODES[method]) {
+      document.getElementById('payQRImg').src = QR_CODES[method];
+      box.style.display = 'block';
+      notifyBtn.style.display = 'block';
+    } else {
+      document.getElementById('payQRImg').src = '';
+      box.style.display = 'none';
+      notifyBtn.style.display = 'none';
+    }
+  }
+
+  function notifyPaid() {
+    const method = document.getElementById('payMethod').value;
+    const email = viewEmail();
+    if (!method || !email) return;
+    const btn = document.getElementById('payNotifyBtn');
+    const status = document.getElementById('payStatus');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    status.className = 'pay-status';
+    status.textContent = '';
+    google.script.run
+      .withSuccessHandler(() => {
+        btn.textContent = 'Seller notified ✓';
+        status.className = 'pay-status ok';
+        status.textContent = 'Thank you! Harold has been notified and will confirm your payment soon.';
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send me-1"></i>I\'ve paid — notify seller';
+        status.className = 'pay-status err';
+        status.textContent = (err && err.message) || 'Unable to send the notification. Please try again.';
+      })
+      .notifyPayment(email, method, document.getElementById('startDate').value, document.getElementById('endDate').value, HASAuth.token);
+  }
+  document.getElementById('payBackdrop').addEventListener('click', e => { if (e.target.id === 'payBackdrop') closePay(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePay(); });
+
+  /* Who is being viewed: the logged-in customer, or the customer the seller picked */
+  function viewEmail() {
+    if (!HASAuth.user) return '';
+    return HASAuth.user.seller ? document.getElementById('customerSelect').value : HASAuth.user.email;
+  }
+  function show(id, on) { document.getElementById(id).style.display = on ? 'block' : 'none'; }
+
+  function onCustomerChange() {
+    const email = viewEmail();
+    currentBalance = 0;
+    updatePayButton();
+    if (!email) { show('lockedArea', false); return; }
+    show('lockedArea', true);
+    loadBalance();
+  }
+
+
+  /* Searchable customer picker for the seller (replaces the long drop-down). #customerSelect stays as the hidden value holder. */
+  function csInit() {
+    const inp = document.getElementById('customerSearch'), list = document.getElementById('csList'),
+          hid = document.getElementById('customerSelect'), clr = document.getElementById('csClear');
+    inp.disabled = false; inp.placeholder = 'Search by name or email...';
+    const sorted = customerList.slice().sort((a, b) => ((a.alias || a.email) + '').localeCompare((b.alias || b.email) + '', undefined, { sensitivity: 'base' }));
+    let hi = -1, shown = [];
+    function paint(q) {
+      q = (q || '').trim().toLowerCase();
+      shown = sorted.filter(c => !q || ((c.alias || '') + ' ' + c.email).toLowerCase().indexOf(q) > -1).slice(0, 60);
+      hi = shown.length ? 0 : -1;
+      list.innerHTML = shown.length ? shown.map((c, i) => {
+        const nm = c.alias || c.email.split('@')[0];
+        return '<div class="cs-item' + (i === 0 ? ' on' : '') + '" role="option" data-i="' + i + '"><span class="cs-av">' + escapeHtml(nm.charAt(0).toUpperCase()) + '</span><span class="cs-tx"><b>' + escapeHtml(nm) + '</b><small>' + escapeHtml(c.email) + '</small></span></div>';
+      }).join('') : '<div class="cs-none">No registered customer found.</div>';
+      list.style.display = 'block';
+    }
+    function pick(c) {
+      hid.value = c.email;
+      inp.value = (c.alias ? c.alias + ' \u2014 ' : '') + c.email;
+      clr.style.display = 'block'; list.style.display = 'none';
+      onCustomerChange();
+    }
+    function clearAll() { hid.value = ''; inp.value = ''; clr.style.display = 'none'; list.style.display = 'none'; onCustomerChange(); inp.focus(); }
+    inp.addEventListener('focus', () => { if (!hid.value) paint(inp.value); else inp.select(); });
+    inp.addEventListener('input', () => {
+      if (hid.value) { hid.value = ''; clr.style.display = 'none'; onCustomerChange(); }
+      paint(inp.value);
+    });
+    inp.addEventListener('keydown', e => {
+      if (list.style.display === 'none' && (e.key === 'ArrowDown')) { paint(inp.value); return; }
+      const items = list.querySelectorAll('.cs-item');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!items.length) return;
+        hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items.forEach((n, i) => n.classList.toggle('on', i === hi));
+        items[hi].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') { e.preventDefault(); if (hi > -1 && shown[hi]) pick(shown[hi]); }
+      else if (e.key === 'Escape') { list.style.display = 'none'; }
+    });
+    list.addEventListener('mousedown', e => { const n = e.target.closest('.cs-item'); if (n) { e.preventDefault(); pick(shown[+n.dataset.i]); } });
+    clr.addEventListener('click', clearAll);
+    document.addEventListener('mousedown', e => { if (!e.target.closest('.cs-wrap')) list.style.display = 'none'; });
+  }
+
+  function loadCustomers() {
+    google.script.run
+      .withSuccessHandler(customers => {
+        customerList = customers || [];
+        csInit();
+        if (!customerList.length) showMessage('No registered customers were found in CustomerMaster.', 'warning');
+      })
+      .withFailureHandler(err => showMessage(err && err.message ? err.message : 'Unable to load customers.', 'danger'))
+      .getEListaCustomers(HASAuth.token);
+  }
+
+  function loadBalance(showErrors) {
+    const email = viewEmail();
+    if (!email) {
+      currentBalance = 0;
+      updatePayButton();
+      document.getElementById('totalBalance').textContent = money(0);
+      document.getElementById('transactionCount').textContent = '0';
+      document.getElementById('balanceCaption').textContent = 'Select a customer to view unpaid purchases.';
+      document.getElementById('ageBadge').style.display = 'none';
+      document.getElementById('transactionsBody').innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="bi bi-person-lines-fill"></i>Select a customer to view their balance.</div></td></tr>';
+      return;
+    }
+    const start = document.getElementById('startDate').value;
+    const end = document.getElementById('endDate').value;
+    if (start && end && start > end) {
+      if (showErrors) showMessage('The From date cannot be later than the To date.', 'warning');
+      return;
+    }
+    hideMessage();
+    setLoading(true);
+    google.script.run
+      .withSuccessHandler(result => {
+        setLoading(false);
+        renderBalance(result);
+      })
+      .withFailureHandler(err => {
+        setLoading(false);
+        showMessage(err && err.message ? err.message : 'Unable to retrieve the E-Lista balance.', 'danger');
+      })
+      .getEListaBalanceData(email, start, end, HASAuth.token);
+  }
+
+  // Aging badge: based on the oldest unpaid purchase (the whole balance, not the date filter)
+  function ageLevel(d) { return d >= 15 ? 'bad' : d >= 7 ? 'warn' : 'ok'; }
+  function ageChip(d) { return (d == null) ? '' : '<span class="age-chip age-' + ageLevel(d) + '">' + Math.max(0, d) + 'd' + '</span>'; }
+  function paintAge(r) {
+    var el = document.getElementById('ageBadge');
+    var owes = Number(r.fullBalance != null ? r.fullBalance : r.totalBalance) > 0 && r.oldest;
+    if (!owes) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    var d = Number(r.ageDays) || 0, lv = ageLevel(d), label, note;
+    var when = new Date(r.oldest + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (lv === 'ok') { label = '✅ Current'; note = 'Your oldest unpaid purchase is under 7 days old.'; }
+    else if (d >= 30) { label = '⚠️ 30+ days overdue'; note = 'Your oldest unpaid purchase is from ' + when + '. Please settle as soon as you can. Partial payments are welcome.'; }
+    else if (lv === 'bad') { label = '⚠️ ' + d + ' days'; note = 'Your oldest unpaid purchase is from ' + when + '. Please settle soon. Partial payments are welcome.'; }
+    else { label = '⏳ ' + d + ' days'; note = 'Your oldest unpaid purchase is from ' + when + '.'; }
+    el.style.display = 'block';
+    el.innerHTML = '<span class="age-badge age-' + lv + '">' + label + '</span><div class="muted mt-1" style="font-size:13px">' + note + '</div>';
+  }
+
+  function renderBalance(result) {
+    const transactions = result.transactions || [];
+    currentBalance = Number(result.totalBalance) || 0;
+    updatePayButton();
+    document.getElementById('totalBalance').textContent = money(result.totalBalance);
+    document.getElementById('transactionCount').textContent = String(result.transactionCount || 0);
+    document.getElementById('balanceCaption').textContent = transactions.length ? 'Total of unpaid E-Lista items in the selected date range.' : 'No unpaid E-Lista balance in the selected date range.';
+    document.getElementById('resultCaption').textContent = transactions.length + ' unpaid transaction line(s) found.';
+    paintAge(result);
+    const tbody = document.getElementById('transactionsBody');
+    if (!transactions.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="bi bi-check-circle-fill"></i><strong class="d-block text-success mb-1">No Outstanding E-Lista Balance</strong>No unpaid E-Lista transactions match this customer and date range.</div></td></tr>';
+      return;
+    }
+    const isPmt = t => /PARTIAL PAYMENT/i.test(String(t.productName || '')) || String(t.invoice || '').indexOf('PMT-') === 0 || Number(t.amount) < 0;
+    tbody.innerHTML = transactions.map(t => '<tr' + (isPmt(t) ? ' class="row-pmt"' : '') + '>' +
+      '<td class="text-nowrap">' + escapeHtml(t.date) + (isPmt(t) ? '<span class="age-chip age-pmt">PMT</span>' : ageChip(t.age)) + '</td>' +
+      '<td><span class="product-name">' + escapeHtml(t.productName) + '</span></td>' +
+      '<td>' + escapeHtml(t.qty) + '</td>' +
+      '<td>' + escapeHtml(t.invoice || '—') + '</td>' +
+      '<td>' + escapeHtml(t.orderNo || '—') + '</td>' +
+      '<td class="text-end fw-bold text-nowrap">' + money(t.amount) + '</td>' +
+      '<td><span class="status-pill">' + escapeHtml(t.status || 'Unpaid') + '</span></td>' +
+      '</tr>').join('');
+  }
+
+  function resetDates() {
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+    loadBalance(true);
+  }
+
+  function prEsc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var nfItems = [], nfTimer = null, nfStarted = false, nfWinShown = {};
+  var NF_ICON = { won: "🏆", reminder: "⏳", advances: "💰", voucher: "🎟️", request: "📝", payment: "💳", access: "🛠️", stock: "🛒" };
+  function nfPanelOpen(){ return document.getElementById("nfPanel").classList.contains("show"); }
+  function nfPaint(){
+    var n = nfItems.filter(function(x){ return x.isNew; }).length;
+    var btn = document.getElementById("bellBtn"), b = document.getElementById("nfBadge");
+    if (!btn) return;
+    b.textContent = n > 9 ? "9+" : String(n);
+    btn.classList.toggle("has-new", n > 0);
+    btn.setAttribute("aria-label", n ? "Notifications, " + n + " new" : "Notifications");
+  }
+  function nfRender(){
+    document.getElementById("nfPanel").innerHTML = '<div class="nf-head"><span>🔔 Notifications</span><button type="button" class="nf-x" id="nfClose" aria-label="Close">✕</button></div>' +
+      (nfItems.length ? nfItems.map(function(x){
+        return '<div class="nf-item' + (x.isNew ? " new" : "") + '"><div class="nf-ico">' + (NF_ICON[x.type] || "📣") + '</div><div><div class="nf-t">' + prEsc(x.title) + (x.isNew ? ' <span class="nf-new">NEW</span>' : "") + '</div><div class="nf-m">' + prEsc(x.message) + '</div><div class="nf-d">' + prEsc(x.date) + '</div></div></div>';
+      }).join("") : '<div class="nf-empty">You\'re all caught up. 🎈<br>Messages like raffle wins and voucher reminders show up here.</div>');
+  }
+  // Clears the badge and shake (and tells the sheet), but leaves the NEW tags on screen while the panel is open
+  function nfMarkSeen(rows){
+    var ids = rows || null;
+    var any = false;
+    nfItems.forEach(function(x){ if (x.isNew && (!ids || ids.indexOf(x.row) > -1)) any = true; });
+    if (!any) return;
+    google.script.run.withFailureHandler(function(){}).markNotificationsSeen(HASAuth.token, ids);
+    nfItems.forEach(function(x){ if (!ids || ids.indexOf(x.row) > -1) x.isNew = false; });
+    nfPaint();
+  }
+  function nfLoaded(r){
+    var fresh = (r && r.items) || [];
+    var open = nfPanelOpen();
+    nfItems = fresh;
+    nfPaint();
+    if (open) { nfRender(); nfMarkSeen(); return; }
+  }
+  function nfPoll(){
+    if (!nfStarted || document.hidden) return;
+    google.script.run.withSuccessHandler(nfLoaded).withFailureHandler(function(){}).getMyNotifications(HASAuth.token);
+  }
+  function nfToggle(force){
+    var p = document.getElementById("nfPanel"), b = document.getElementById("bellBtn");
+    var open = typeof force === "boolean" ? force : !p.classList.contains("show");
+    p.classList.toggle("show", open); b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { nfRender(); nfMarkSeen(); }
+  }
+  function nfStart(){
+    if (nfStarted) return;
+    nfStarted = true;
+    var btn = document.getElementById("bellBtn"), p = document.getElementById("nfPanel");
+    btn.classList.add("show");
+    btn.addEventListener("click", function(e){ e.stopPropagation(); nfToggle(); });
+    p.addEventListener("click", function(e){ e.stopPropagation(); if (e.target.id === "nfClose") nfToggle(false); });
+    document.addEventListener("click", function(){ if (nfPanelOpen()) nfToggle(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && nfPanelOpen()) nfToggle(false); });
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) nfPoll(); });
+    nfPoll();
+    nfTimer = setInterval(nfPoll, 180000);
+  }
+  
+  HASAuth.onLogin(function(user) {
+    if (user.viewer) {
+      // visitors cannot see E-Lista: remind them, then send them back to the store
+      const back = () => { hasNav(HASAuth.base || window.HAS_BASE); };
+      document.getElementById('logoutBtn').style.display = '';
+      HASAuth.visitorPopup('elista', back);
+      return;
+    }
+    const chip = document.getElementById('userChip');
+    chip.textContent = '👋 ' + (user.alias || user.email);
+    if (user.seller) { const t = document.createElement('span'); t.className = 'has-seller-tag'; t.textContent = 'SELLER'; chip.appendChild(t); }
+    chip.classList.add('show');
+    nfStart();
+    document.getElementById('logoutBtn').style.display = '';
+    if (user.seller) {
+      sellerLink.style.display = '';
+      if (window.innerWidth > 700 && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) document.getElementById('mobileViewBtn').style.display = '';
+      show('sellerPick', true);
+      loadCustomers();
+    } else {
+      const box = document.getElementById('custAs');
+      const b = document.createElement('b'); b.textContent = HASAuth.greeting() + '!'; box.appendChild(b);
+      box.appendChild(document.createTextNode(' Viewing the E-Lista balance of ' + user.email));
+      box.style.display = 'block';
+      show('lockedArea', true);
+      loadBalance();
+    }
+  });
+</script>
+
+<!-- Tap a payment QR to enlarge it; tap again (or anywhere) to minimize -->
+<style>
+img[alt="Payment QR code"]{cursor:zoom-in}
+#qrZoom{display:none;position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;padding:16px;cursor:zoom-out}
+#qrZoom.show{display:flex}
+#qrZoom img{width:min(92vw,86vh);height:auto;max-height:86vh;object-fit:contain;background:#fff;border-radius:14px;padding:12px;image-rendering:auto}
+#qrZoom .qz-note{color:#fff;font:600 14px sans-serif;margin-top:12px;text-align:center}
+
+/* ---- searchable customer picker (seller) ---- */
+.cs-wrap{position:relative}
+.cs-wrap #customerSearch{padding-right:42px}
+.cs-clear{position:absolute;right:8px;top:6px;width:30px;height:30px;border:0;border-radius:50%;background:#e8f7ee;color:#006b30;font-size:20px;line-height:1;font-weight:700;cursor:pointer}
+.cs-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;max-height:340px;overflow-y:auto;background:#fff;border:1px solid #bfe6cd;border-radius:16px;box-shadow:0 16px 40px rgba(0,60,25,.18)}
+.cs-item{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid #eef3f0;cursor:pointer}
+.cs-item:last-child{border-bottom:0}
+.cs-item.on,.cs-item:hover{background:#e8f7ee}
+.cs-av{width:42px;height:42px;border-radius:50%;background:#00B14F;color:#fff;font-weight:900;font-size:17px;display:grid;place-items:center;flex:0 0 auto}
+.cs-tx{display:flex;flex-direction:column;min-width:0}
+.cs-tx b{font-size:15px;color:#1f2a24}
+.cs-tx small{font-size:12.5px;color:#66796e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-none{padding:16px;color:#66796e;font-size:14px;text-align:center}
+@media(max-width:600px){.cs-list{max-height:260px}.cs-av{width:36px;height:36px}}
+</style>
+<div id="qrZoom" role="dialog" aria-label="Enlarged QR code"><img id="qrZoomImg" alt="Enlarged payment QR code"><div class="qz-note">Scan the QR code &middot; tap anywhere to minimize</div></div>
+<script>
+(function(){
+  var z=document.getElementById('qrZoom'), zi=document.getElementById('qrZoomImg');
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t && t.tagName==='IMG' && t.getAttribute('alt')==='Payment QR code' && t.getAttribute('src')){
+      zi.src=t.src; z.classList.add('show');
+    }
+  });
+  z.addEventListener('click',function(){ z.classList.remove('show'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') z.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>

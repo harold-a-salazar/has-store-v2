@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.png">
+<!-- New store (Supabase): makes google.script.run work on GitHub Pages -->
+<script src="has-bridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Portal | HAS Mini Sari-Sari Store</title>
+<style>
+:root{--pink:#00B14F;--pink-dark:#009a44;--soft:#e8f7ee;--edge:#cfe9d8;--ink:#1f2a24;--muted:#66796e;--line:#e4ece7;--page:#f4f6f5;--card:#fff;--ok:#1f9d55;--warn:#d98a00;--bad:#d62839;--shadow:0 6px 24px rgba(20,60,40,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--edge);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;font-weight:850;font-size:18px}
+.brand small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.brand .has-logo-tile{width:38px;height:38px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hb{background:var(--soft);color:var(--pink);border:1px solid var(--edge);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer;position:relative}
+.hb:hover{background:var(--pink);color:#fff}
+.badge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
+.badge.show{display:inline-flex}
+.bell.ring{animation:ring .6s ease 3}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+.pop{position:absolute;right:0;top:calc(100% + 8px);width:270px;background:var(--card);border:1px solid var(--edge);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:none;z-index:60;text-align:left;color:var(--ink)}
+.pop.show{display:block}
+.pop button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:10px;border-radius:10px;cursor:pointer;font-weight:700}
+.pop button:hover{background:var(--soft)}
+.pop .none{padding:12px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0;max-width:1100px;margin:0 auto;scrollbar-width:thin}
+.tab{flex:0 0 auto;background:var(--card);border:1px solid var(--edge);border-radius:12px 12px 0 0;padding:11px 16px;font-weight:800;cursor:pointer;position:relative;color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.tab .badge{top:-8px;right:-4px}
+main{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:0 14px 14px 14px;padding:16px;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+h2{margin:0 0 4px;font-size:19px}
+h3{margin:18px 0 8px;font-size:15px;color:var(--pink)}
+.muted{color:var(--muted);font-size:13px}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{border:1px solid var(--edge);background:var(--card);border-radius:10px;padding:10px 12px;min-width:0;width:100%}
+.f{display:flex;flex-direction:column;gap:4px;flex:1 1 150px}
+.f label{font-size:12px;font-weight:800;color:var(--muted)}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:11px;padding:10px 16px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--soft);color:var(--pink);border:1px solid var(--edge)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:7px 11px;font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--soft);color:var(--pink);border:1px solid var(--edge)}
+.pill.ok{background:rgba(31,157,85,.12);color:var(--ok);border-color:rgba(31,157,85,.35)}
+.pill.warn{background:rgba(217,138,0,.12);color:var(--warn);border-color:rgba(217,138,0,.4)}
+.pill.bad{background:rgba(214,40,57,.1);color:var(--bad);border-color:rgba(214,40,57,.35)}
+details.phg{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}details.phg:last-child{border-bottom:0}
+.phg>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px}
+.phg>summary::-webkit-details-marker{display:none}
+.phg>summary:hover{background:var(--soft)}
+.phg .ar{display:inline-block;color:var(--muted);transition:transform .15s}
+.phg[open]>summary .ar{transform:rotate(90deg)}
+.phg[open]>summary{background:var(--soft)}
+.phgb{border-top:1px solid var(--line)}.phgb .li{opacity:.9}
+.vtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}.vtile{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--soft);border:1px solid var(--edge);border-left:5px solid var(--pink);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.vtile.ok{border-left-color:var(--ok)}.vtile.bad{border-left-color:var(--bad)}.vtile .vtl{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.75}.vtile b{font-size:20px}.vtile .vtc{font-size:12px;opacity:.7}@media(max-width:640px){.vtiles{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--edge);border-radius:14px;padding:14px;background:var(--card)}
+.card.new{border-color:var(--pink);box-shadow:0 0 0 2px var(--soft)}
+.items{margin:10px 0;border-top:1px dashed var(--edge);border-bottom:1px dashed var(--edge);padding:6px 0}
+.it{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}
+.it span:last-child{white-space:nowrap;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;font-weight:600}
+.list{margin-top:12px;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.thumb{width:46px;height:46px;border-radius:10px;background:var(--soft);object-fit:cover;flex:0 0 auto;border:1px solid var(--edge)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.li{flex-wrap:wrap}.li .grow{flex:1 1 150px}.li .acts{flex:1 1 100%;justify-content:flex-start}}
+.ban{margin:12px 0 0;background:var(--soft);border:1px solid var(--pink);border-radius:12px;padding:10px 14px;font-weight:800;color:var(--pink);display:none;align-items:center;justify-content:space-between;gap:10px}
+.ban.show{display:flex}
+.hint{background:var(--soft);border:1px dashed var(--edge);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted);margin-top:10px}
+details{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-top:12px}
+summary{cursor:pointer;font-weight:800;color:var(--pink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted)}
+td.r,th.r{text-align:right}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--card);padding:11px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99999;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--bad);color:#fff}
+.mb{position:fixed;inset:0;background:rgba(10,30,20,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:9000}
+.mb.show{display:flex}
+.md{background:var(--card);border-radius:18px;max-width:560px;width:100%;padding:18px;border:1px solid var(--edge);margin:auto}
+.md h2{color:var(--pink)}
+.grid2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.noaccess{max-width:440px;margin:60px auto;text-align:center;padding:24px;background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.spin{opacity:.55;pointer-events:none}
+/* ===== Messages tab (chat with customers) ===== */
+.cx{display:grid;grid-template-columns:290px 1fr;gap:12px;margin-top:10px;min-height:480px}
+.cx-list,.cx-chat{border:1px solid var(--edge);border-radius:14px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;min-height:480px;max-height:70vh}
+.cx-new{padding:10px;border-bottom:1px solid var(--line)}
+.cx-new input{width:100%;border:1.5px solid var(--edge);border-radius:10px;padding:9px 11px;background:var(--card);color:var(--ink)}
+.cx-new{position:relative}
+.cx-find{position:absolute;left:10px;right:10px;top:100%;margin-top:-4px;z-index:20;background:var(--card);border:1px solid var(--edge);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.18);max-height:280px;overflow-y:auto;display:none}
+.cx-find.show{display:block}
+.cx-fr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}
+.cx-fr:last-child{border-bottom:0}
+.cx-fr:hover,.cx-fr.hot{background:var(--soft)}
+.cx-fr b{display:block;font-size:14px}
+.cx-fr span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.cx-fe{padding:12px;text-align:center;color:var(--muted);font-size:13px}
+.cx-rows{overflow-y:auto;flex:1}
+.cx-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:11px 12px;cursor:pointer}
+.cx-row:hover,.cx-row.on{background:var(--soft)}
+.cx-av{flex:0 0 36px;height:36px;border-radius:50%;background:var(--pink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.cx-mid{flex:1;min-width:0}.cx-mid b{display:block;font-size:14px}.cx-mid span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-dot{min-width:20px;height:20px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.cx-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--edge);background:var(--soft)}
+.cx-head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-back{display:none}
+.cx-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--page)}
+.cx-div{align-self:center;font-size:11px;font-weight:800;color:var(--muted);background:var(--card);border:1px solid var(--edge);border-radius:99px;padding:3px 12px;margin:8px 0}
+.cx-msg{max-width:82%;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.38;overflow-wrap:anywhere;white-space:pre-wrap}
+.cx-msg.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:5px}
+.cx-msg.them{align-self:flex-start;background:var(--card);border:1px solid var(--edge);border-bottom-left-radius:5px}
+.cx-msg.old{opacity:.75}
+.cx-who{font-size:11px;font-weight:800;color:var(--pink);margin-bottom:2px}
+.cx-msg.me .cx-who{color:inherit;opacity:.85}
+.cx-time{display:block;font-size:10px;opacity:.7;margin-top:3px;text-align:right}
+.cx-foot{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--edge);background:var(--card)}
+.cx-foot textarea{flex:1;resize:none;border:1.5px solid var(--edge);border-radius:14px;padding:9px 12px;max-height:96px;background:var(--card);color:var(--ink);outline:none}
+.cx-foot textarea:focus{border-color:var(--pink)}
+.cx-send{width:42px;height:42px;border-radius:50%;border:0;background:var(--pink);color:#fff;cursor:pointer;font-size:17px;flex:0 0 42px}
+.cx-empty{margin:auto;text-align:center;color:var(--muted);padding:20px}
+@media(max-width:700px){.cx{grid-template-columns:1fr}.cx.chatting .cx-list{display:none}.cx:not(.chatting) .cx-chat{display:none}.cx-back{display:inline-flex}.cx-list,.cx-chat{max-height:none;min-height:70vh}}
+@media(max-width:640px){.hl{display:none}.cards{grid-template-columns:1fr}.brand{font-size:16px}.hb{padding:8px 10px;font-size:12px}}
+#menuBtn{display:inline-flex;align-items:center;justify-content:center}.tmenu .menu-chip{display:none}
+.tmenu{display:none;position:absolute;right:14px;top:100%;margin-top:6px;z-index:60;min-width:230px;max-width:calc(100vw - 20px);flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.tmenu.open{display:flex}
+.tmenu>.hb{width:100%;text-align:left;justify-content:flex-start}
+.tmenu .hl{display:inline!important}
+@media(max-width:640px){.top{padding:10px 12px}.brand{min-width:0}.tools{flex:0 0 auto}.tmenu{right:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== GREEN SKIN: look and layout only (no logic) ===== */
+body{font-family:Inter,'Segoe UI',system-ui,Roboto,Arial,sans-serif}
+.top{background:linear-gradient(180deg,#00B14F,#00a84c);color:#fff;border-bottom:0;box-shadow:none}
+.top .brand small{color:rgba(255,255,255,.85)}
+.top .has-logo-tile{background:#fff;border-color:transparent}
+.top .tools>.hb,.top .tools>span>.hb{background:rgba(255,255,255,.2);color:#fff;border-color:transparent}
+.top .tools>.hb:hover,.top .tools>span>.hb:hover{background:#fff;color:#009a44}
+.tmenu .hb{background:var(--soft);color:#006b30;border-color:var(--edge)}
+.tmenu .hb:hover{background:var(--pink);color:#fff}
+.tab{border-radius:999px;border:1px solid var(--edge);background:#fff;color:#35503f;padding:9px 15px;font-weight:800}
+.tab.on{background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:0 6px 16px rgba(0,177,79,.28)}
+.tabs{padding:14px 16px 12px;gap:8px}
+.panel{border:0;border-radius:20px;box-shadow:var(--shadow)}
+.card,.list,details,.cx-list,.cx-chat{border-radius:16px}
+.btn{border-radius:12px}
+.btn.ghost{background:var(--soft);color:#006b30}
+.pill{color:#006b30}
+@media(min-width:1000px){
+  main{max-width:1280px;margin:0 auto;padding:0 20px 60px 244px}
+  .tabs{position:fixed;left:max(16px,calc((100vw - 1280px)/2 + 16px));top:84px;width:214px;max-width:none;margin:0;padding:12px;flex-direction:column;gap:4px;background:#fff;border-radius:22px;box-shadow:var(--shadow);overflow:visible;z-index:40}
+  .tab{border:0;border-radius:12px;text-align:left;background:transparent;padding:11px 14px;color:#35503f;font-size:14px}
+  .tab:hover{background:var(--soft)}
+  .tab.on{background:var(--soft);color:#006b30;box-shadow:none}
+  .tab .badge{top:50%;right:10px;transform:translateY(-50%)}
+  .panel{margin-top:18px}
+}
+
+/* phone + tablet: bottom dock (Orders, Products, Chat, Transfers, More) replaces the top tab pills */
+.sdock,.sdsheet{display:none}
+@media(max-width:999px){
+  .tabs{display:none}
+  main{padding-bottom:100px}
+  .panel{margin-top:14px}
+  .sdock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .sd{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;border-radius:10px;padding:5px 2px;cursor:pointer;color:#5b6b61;font-weight:800;font-size:11px}
+  .sd i{font-style:normal;font-size:21px;line-height:1}
+  .sd.on{color:#009a44}.sd:hover{background:var(--soft)}
+  .sdb{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
+  .sdsheet.show{display:flex;flex-direction:column;position:fixed;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:75;width:min(260px,calc(100vw - 20px));background:#fff;border:1px solid var(--edge);border-radius:18px;box-shadow:0 14px 34px rgba(0,60,25,.25);padding:8px}
+  .sdsheet button{position:relative;display:flex;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;border-radius:12px;padding:12px;font-weight:800;color:var(--ink);cursor:pointer}
+  .sdsheet button:hover,.sdsheet button.on{background:var(--soft);color:#006b30}
+  .sdsheet .sdb{position:static;border-color:transparent}
+  #toast{bottom:84px}
+}
+#tMenu #storeLink{display:none}
+</style>
+</head>
+<body>
+<script>window.HAS_HANDOFF = new URLSearchParams(location.search).get('h') || ''; window.HAS_BASE = location.href.replace(/[^\/]*([?#].*)?$/, ''); window.HAS_EMBED = false;
+// remove the one-time hand-over key from the address bar
+if (window.HAS_HANDOFF && history.replaceState) { var _u = new URL(location.href); _u.searchParams.delete('h'); history.replaceState(null, '', _u.pathname + _u.search + _u.hash); }</script>
+<!-- ===== HAS Store log-in screen (shared by the store page and the E-Lista page) =====
+     This file is included by Index.html and ELista.html (in the new store it is pasted in directly)
+     It gives each page:  HASAuth.user  { email, alias, seller }   HASAuth.token
+                          HASAuth.onLogin(function(user){ ... })   HASAuth.logout()   HASAuth.greeting() -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+<!-- the store logo (used on the log-in screen and in the page headers) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="hasMark" viewBox="20 22 160 160"><rect x="38" y="84" width="124" height="92" rx="8" fill="#c8f0d8"/><rect x="52" y="112" width="50" height="36" rx="6" fill="#fff" stroke="#00B14F" stroke-width="4"/><circle cx="65" cy="130" r="5.5" fill="#FFC24B"/><circle cx="77" cy="130" r="5.5" fill="#00B14F"/><circle cx="89" cy="130" r="5.5" fill="#FFC24B"/><path d="M118 176V132a15 15 0 0 1 30 0V176Z" fill="#00B14F"/><rect x="26" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="55.6" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="85.2" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="114.8" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="144.4" y="54" width="29.6" height="32" fill="#00B14F"/><path d="M26 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M55.6 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M85.2 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M114.8 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M144.4 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><polygon points="48,28 152,28 174,54 26,54" fill="#006b30"/><path d="M100 49l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5Z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<style>
+.has-logo-tile{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e8f7ee;border:1px solid #bfe6cd;flex:0 0 auto}
+.has-logo-tile svg{width:32px;height:32px}
+.has-user-chip{display:none;align-items:center;gap:6px;font-size:13px;font-weight:800;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.has-user-chip.show{display:inline-flex}
+.has-seller-tag{background:#FFC24B;color:#292431;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;letter-spacing:.6px}
+@media(max-width:600px){.has-user-chip{display:none!important}}
+
+#hasLogin{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+  background:radial-gradient(circle at 12% 8%,#bfe6cd 0,transparent 38%),radial-gradient(circle at 92% 92%,#bfe6cd 0,transparent 42%),#e8f7ee;
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#292431}
+#hasLogin[hidden]{display:none}
+#hasLogin .hl-card{width:min(430px,100%);background:#fff;border:1px solid #bfe6cd;border-radius:24px;box-shadow:0 22px 60px rgba(0,177,79,.16);padding:26px 24px 22px;margin:auto}
+#hasLogin .hl-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:16px}
+#hasLogin .hl-brand svg{width:116px;height:116px}
+#hasLogin .hl-has{font-family:'Fredoka','Segoe UI',sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:2px;color:#00B14F;margin-top:6px}
+#hasLogin .hl-sub{font-size:11px;font-weight:800;letter-spacing:3.4px;color:#292431;margin-top:6px}
+#hasLogin h2{font-size:21px;font-weight:850;margin:14px 0 4px;text-align:center;letter-spacing:-.3px}
+#hasLogin .hl-lead{font-size:13.5px;color:#77717e;text-align:center;margin:0 0 14px;line-height:1.55}
+#hasLogin label.hl-l{display:block;font-size:12px;font-weight:800;margin:10px 0 5px}
+#hasLogin input[type=text],#hasLogin input[type=email],#hasLogin input[type=password],#hasLogin input[type=tel]{width:100%;box-sizing:border-box;border:1px solid #e7e0e7;border-radius:12px;padding:12px 13px;font-size:15px;background:#fff;color:#292431;outline:none}
+#hasLogin input:focus{border-color:#00B14F;box-shadow:0 0 0 3px rgba(0,177,79,.14)}
+#hasLogin .hl-pinwrap{position:relative}
+#hasLogin .hl-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#00B14F;font-size:12px;font-weight:800;padding:8px;cursor:pointer}
+#hasLogin .hl-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#4a4452;margin:12px 0 4px;line-height:1.4;cursor:pointer}
+#hasLogin .hl-check input{margin-top:2px;width:17px;height:17px;accent-color:#00B14F;flex:0 0 auto}
+#hasLogin .hl-btn{width:100%;border:0;border-radius:13px;background:#00B14F;color:#fff;font-weight:850;font-size:15px;padding:13px;margin-top:14px;cursor:pointer;letter-spacing:.2px}
+#hasLogin .hl-btn:hover{background:#009a44}
+#hasLogin .hl-btn:disabled{background:#e6e1e6;color:#89828b;cursor:not-allowed}
+#hasLogin .hl-btn.ghost{background:#e8f7ee;color:#00B14F;border:1px solid #bfe6cd}
+#hasLogin .hl-btn.ghost:hover{background:#00B14F;color:#fff}
+#hasLogin .hl-msg{min-height:20px;font-size:13px;font-weight:700;color:#c0173f;margin-top:10px;text-align:center;line-height:1.45;white-space:pre-line}
+#hasLogin .hl-msg.ok{color:#17803d}
+#hasLogin .hl-links{display:flex;flex-direction:column;gap:9px;margin-top:14px;text-align:center}
+#hasLogin .hl-link{border:0;background:none;color:#00B14F;font-weight:800;font-size:13px;cursor:pointer;padding:4px;text-decoration:underline;text-underline-offset:3px}
+#hasLogin .hl-link.hl-flash{animation:hlflash .9s ease 2}
+@keyframes hlflash{50%{background:#e8f7ee;border-radius:8px}}
+#hasLogin .hl-tip{background:#e8f7ee;border:1px solid #bfe6cd;border-left:5px solid #00B14F;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:#3d3644;margin-top:14px}
+#hasLogin .hl-tip + .hl-tip{margin-top:8px}
+#hasLogin .hl-shared{font-size:11.5px;line-height:1.45;color:#7a6f80;margin:-4px 0 10px 2px}
+#hasLogin .hl-tip.wait{background:#fff8e6;border-color:#ffe3a3;border-left-color:#FFC24B}
+#hasLogin .hl-view{display:none}
+#hasLogin .hl-view.show{display:block}
+#hasLogin .hl-center{text-align:center;padding:26px 0 10px}
+#hasLogin .hl-spin{width:34px;height:34px;border:4px solid #bfe6cd;border-top-color:#00B14F;border-radius:50%;margin:0 auto 12px;animation:hlspin .8s linear infinite}
+@keyframes hlspin{to{transform:rotate(360deg)}}
+#hasLogin .hl-hello{font-size:26px;font-weight:900;color:#00B14F;letter-spacing:-.4px;margin:6px 0 4px}
+@media(prefers-reduced-motion:reduce){#hasLogin .hl-spin,#hasLogin .hl-link.hl-flash{animation:none}}
+
+
+/* ===== Desktop log-in layout (wide screens only): green brand panel on the left, form on the right, no scrolling. Phones/tablets keep the layout above. The "Signing you in" and greeting screens keep the single-card design. ===== */
+@media (min-width:1000px){
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)){padding:20px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-card{width:min(1040px,100%);display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:0;padding:0;overflow:hidden;border-radius:28px;align-items:stretch}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand{grid-column:1;grid-row:1 / span 12;margin:0;justify-content:center;padding:30px 28px;color:#fff;
+    background:radial-gradient(circle at 20% 10%,#2fc46f 0,transparent 55%),linear-gradient(160deg,#00B14F 0%,#008c3d 100%);position:relative}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand svg{width:132px;height:132px;background:#fff;border-radius:34px;padding:12px;box-shadow:0 14px 30px rgba(0,60,25,.28)}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-has{color:#fff;font-size:54px;margin-top:14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-sub{color:#d9f5e4;font-size:12px;letter-spacing:3.6px;margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand:after{content:"🛒  Order from your desk\A 💳  Pay later with E-Lista\A 🎁  Win raffle vouchers";white-space:pre-line;margin-top:30px;text-align:left;font-size:14.5px;font-weight:800;line-height:2.1;color:#fff;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:10px 20px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view{grid-column:2;padding:26px 40px 22px;align-self:center}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view.show{display:block}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) h2{text-align:left;font-size:26px;margin:0 0 2px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-lead{text-align:left;margin:0 0 6px;font-size:14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) label.hl-l{margin:9px 0 4px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=text],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=email],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=password],#hasLogin:not(:has(#hlLoading.show,#hlHello.show)) input[type=tel]{padding:11px 13px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-btn{margin-top:10px;padding:12px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-check{margin:9px 0 2px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-shared{margin:0 0 4px 26px;font-size:11.5px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-msg{min-height:0;margin-top:6px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-links{flex-direction:row;justify-content:space-between;gap:10px;margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-tip{margin-top:10px;padding:8px 12px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) #hlLoading .hl-center{padding:60px 0}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) #hlInstall{display:none!important}
+}
+@media (min-width:1000px) and (max-height:700px){
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand svg{width:104px;height:104px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-has{font-size:44px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-brand:after{margin-top:18px;line-height:1.8}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-view{padding:16px 36px 14px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) h2{font-size:23px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-lead{display:none}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) label.hl-l{margin:6px 0 3px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-btn{margin-top:8px}
+  #hasLogin:not(:has(#hlLoading.show,#hlHello.show)) .hl-tip{margin-top:6px}
+}
+</style>
+
+<div id="hasLogin" role="dialog" aria-modal="true" aria-labelledby="hlTitle">
+  <div class="hl-card">
+    <div class="hl-brand">
+      <svg role="img" aria-label="HAS Mini Sari-Sari Store logo"><use href="#hasMark"></use></svg>
+      <div class="hl-has">HAS</div>
+      <div class="hl-sub">MINI SARI-SARI STORE</div>
+    </div>
+
+    <!-- checking a saved log-in -->
+    <div class="hl-view show" id="hlLoading">
+      <div class="hl-center"><div class="hl-spin"></div><div class="hl-lead" style="margin:0">Signing you in...</div></div>
+    </div>
+
+    <!-- 1. log in (default) -->
+    <form class="hl-view" id="hlLogin" onsubmit="HASAuthUI.doLogin();return false" autocomplete="on">
+      <h2 id="hlTitle">Welcome back!</h2>
+      <p class="hl-lead">Log in with your registered email and PIN to start shopping.</p>
+      <label class="hl-l" for="hlEmail">Registered email</label>
+      <input id="hlEmail" name="username" type="email" inputmode="email" autocomplete="username" placeholder="name@hannresorts.com">
+      <label class="hl-l" for="hlPin">PIN</label>
+      <div class="hl-pinwrap">
+        <input id="hlPin" name="password" type="password" inputmode="numeric" maxlength="10" autocomplete="current-password" placeholder="Your PIN" style="padding-right:62px">
+        <button type="button" class="hl-eye" onclick="HASAuthUI.eye('hlPin',this)">Show</button>
+      </div>
+      <label class="hl-check"><input type="checkbox" id="hlRemLogin"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+      <button type="submit" class="hl-btn" id="hlLoginBtn">Log in</button>
+      <div class="hl-priv">🔒 By logging in, you agree that the Store may collect and use your <b>email, alias and PIN</b> only to run your account. We do not sell or share your information. <button type="button" class="hl-link" onclick="HASAuthUI.priv(true)">Read the Privacy Notice</button></div>
+      <div class="hl-tip" id="hlInstall" style="display:none">📲 <b>Add the store to your phone</b><div id="hlInstallSteps" style="margin-top:4px"></div><button type="button" class="hl-link" style="padding:6px 0 0" onclick="HASInstallTip.done()">Got it</button></div>
+      <label class="hl-check hl-visit"><input type="checkbox" id="hlVisit" onchange="if(this.checked)HASAuthUI.visit()"><span>👀 Visit the site? Tick here to browse (view only)</span></label>
+      <div class="hl-msg" id="hlLoginMsg" role="alert"></div>
+      <div class="hl-links">
+        <button type="button" class="hl-link" id="hlToSetup" onclick="HASAuthUI.show('hlSetup')">Already registered, but PIN not yet set up?</button>
+        <button type="button" class="hl-link" onclick="HASAuthUI.show('hlRegister')">New customer? Register here</button>
+      </div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </form>
+
+    <!-- 2. set up a PIN (registered email, no PIN yet): email a code first -->
+    <div class="hl-view" id="hlSetup">
+      <h2>Set up your PIN</h2>
+      <p class="hl-lead">Already registered? We will email a 6-digit code to confirm it is you. Then you can choose your PIN.</p>
+      <label class="hl-l" for="hlSetEmail">Registered email</label>
+      <input id="hlSetEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@hannresorts.com">
+      <button type="button" class="hl-btn ghost" id="hlSendCode" onclick="HASAuthUI.sendCode()">Send code to my email</button>
+      <div class="hl-tip wait" id="hlWait" style="display:none">⏳ <b>Please be patient.</b> The code can take <b>1 to 2 minutes</b> to arrive. Wait at least 1-2 minutes before asking for another one, and check your <b>Spam / Junk</b> folder too.</div>
+      <div id="hlSetFields" style="display:none">
+        <label class="hl-l" for="hlCode">6-digit code from your email</label>
+        <input id="hlCode" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
+        <label class="hl-l" for="hlNewPin">Choose a PIN (4 to 10 digits)</label>
+        <input id="hlNewPin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Choose a PIN">
+        <label class="hl-l" for="hlNewPin2">Confirm PIN</label>
+        <input id="hlNewPin2" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Confirm PIN">
+        <label class="hl-check"><input type="checkbox" id="hlRemSetup"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+        <label class="hl-check"><input type="checkbox" id="hlAgreeSetup"><span>I have read the <button type="button" class="hl-link" style="padding:0;font-size:13px" onclick="HASAuthUI.priv(true)">Privacy Notice</button> and I agree to the collection and use of my email, alias and PIN.</span></label>
+        <button type="button" class="hl-btn" id="hlSavePin" onclick="HASAuthUI.savePin()">Save PIN and log in</button>
+      </div>
+      <div class="hl-msg" id="hlSetMsg" role="alert"></div>
+      <div class="hl-links"><button type="button" class="hl-link" onclick="HASAuthUI.show('hlLogin')">← Back to log in</button></div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </div>
+
+    <!-- 3. new customer -->
+    <div class="hl-view" id="hlRegister">
+      <h2>New customer</h2>
+      <p class="hl-lead">Create your account with your email, a nickname and a PIN. That is all.</p>
+      <label class="hl-l" for="hlRegEmail">Email</label>
+      <input id="hlRegEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@hannresorts.com">
+      <label class="hl-l" for="hlRegAlias">Alias / nickname</label>
+      <input id="hlRegAlias" type="text" maxlength="30" autocomplete="nickname" placeholder="How should we call you?">
+      <label class="hl-l" for="hlRegPin">PIN (4 to 10 digits)</label>
+      <input id="hlRegPin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Choose a PIN">
+      <label class="hl-l" for="hlRegPin2">Confirm PIN</label>
+      <input id="hlRegPin2" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="Confirm PIN">
+      <label class="hl-check"><input type="checkbox" id="hlRemReg"><span>Allow to save log-in info in this browser/device</span></label>
+      <div class="hl-shared">🔒 Only tick this on <b>your own</b> phone or computer. On a shared or office computer, leave it unticked and tap <b>Log out</b> when you are done.</div>
+      <label class="hl-check"><input type="checkbox" id="hlAgreeReg"><span>I have read the <button type="button" class="hl-link" style="padding:0;font-size:13px" onclick="HASAuthUI.priv(true)">Privacy Notice</button> and I agree to the collection and use of my email, alias and PIN.</span></label>
+      <button type="button" class="hl-btn" id="hlRegBtn" onclick="HASAuthUI.doRegister()">Register and log in</button>
+      <div class="hl-msg" id="hlRegMsg" role="alert"></div>
+      <div class="hl-links"><button type="button" class="hl-link" onclick="HASAuthUI.show('hlLogin')">← Back to log in</button></div>
+      <div class="hl-tip">💡 <b>Tip:</b> You may use your <b>employee number</b> as your PIN so it is easy to remember.</div>
+    </div>
+
+    <!-- greeting after a successful log-in -->
+    <div class="hl-view" id="hlHello">
+      <div class="hl-center">
+        <div class="hl-hello" id="hlHelloText">Good day!</div>
+        <div class="hl-lead" style="margin:0" id="hlHelloSub">Opening the store...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+#hasVisitPop{position:fixed;inset:0;z-index:100000;background:rgba(41,36,49,.55);display:none;align-items:center;justify-content:center;padding:16px;font-family:'Segoe UI',Arial,sans-serif}
+#hasVisitPop.show{display:flex}
+#hasVisitPop .vp-card{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#292431}
+#hasVisitPop .vp-ico{font-size:40px}
+#hasVisitPop h3{margin:6px 0 8px;font-size:20px;font-weight:800;color:#00B14F}
+#hasVisitPop p{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:#4b4552}
+#hasVisitPop button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+#hasVisitPop .vp-go{background:#00B14F;color:#fff}
+#hasVisitPop .vp-later{background:#e8f7ee;color:#009a44}
+#hasLogin .hl-visit{margin-top:12px;padding-top:12px;border-top:1px dashed #bfe6cd}
+#hasLogin .hl-priv{margin-top:12px;font-size:12px;line-height:1.5;color:#6b6472}
+#hasLogin .hl-priv .hl-link{font-size:12px;padding:0}
+#hasPrivPop{position:fixed;inset:0;z-index:100001;background:rgba(41,36,49,.6);display:none;align-items:center;justify-content:center;padding:14px;font-family:'Segoe UI',Arial,sans-serif}
+#hasPrivPop.show{display:flex}
+#hasPrivPop .pv-card{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#292431}
+#hasPrivPop .pv-head{padding:18px 22px 8px}
+#hasPrivPop h3{margin:0;font-size:18px;color:#009a44}
+#hasPrivPop .pv-sub{font-size:12px;color:#6b6472;margin-top:2px}
+#hasPrivPop #hpvBody{padding:6px 22px 8px;overflow-y:auto;font-size:13.5px;line-height:1.6}
+#hasPrivPop #hpvBody h4{margin:14px 0 4px;font-size:13.5px;color:#00B14F}
+#hasPrivPop #hpvBody p,#hasPrivPop #hpvBody ul{margin:0 0 6px}
+#hasPrivPop #hpvBody ul{padding-left:20px}
+#hasPrivPop .pv-foot{padding:10px 22px 18px}
+#hasPrivPop .pv-foot button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;background:#00B14F;color:#fff}
+</style>
+<div id="hasPrivPop" role="dialog" aria-modal="true" aria-labelledby="hpvTitle">
+  <div class="pv-card">
+    <div class="pv-head"><h3 id="hpvTitle">Privacy Notice – HAS Mini Sari-Sari Store</h3><div class="pv-sub">In line with the Data Privacy Act of 2012 (Republic Act No. 10173)</div></div>
+    <div id="hpvBody">
+      <h4>Who we are</h4><p>HAS Mini Sari-Sari Store is a small office store run by Harold Salazar (&ldquo;the Store&rdquo;). Harold is the person in charge of your information.</p>
+      <h4>What we collect</h4><ul><li>Your <b>email address</b>, your <b>alias</b> and your <b>PIN</b>.</li><li>Your activity in the Store: orders, E-Lista balance and payments, Advances, vouchers, raffle entries, item requests and chat messages with the seller.</li></ul>
+      <h4>Why we collect it</h4><p>Only to run the Store: to log you in, prepare and record your orders, track what you owe or have paid, send you order and balance notices (including E-Lista reminders on the 15th and 30th), run the raffle and answer your messages.</p>
+      <h4>How we protect it</h4><ul><li>Your PIN is stored in scrambled (hashed) form. It is not saved as plain numbers.</li><li>Only the Store owner can see customer records, and only for running the Store.</li><li>Your data is kept in Google Sheets and Google Apps Script, so it is stored on Google&rsquo;s servers. Store alerts (for example, new orders) reach the owner by email and a private messaging channel.</li></ul>
+      <h4>Who sees it</h4><p>The Store owner. We do <b>not</b> sell your information or give it to other people or companies, except where the law requires it. Please keep your PIN private and never share it.</p>
+      <h4>How long we keep it</h4><p>For as long as you use the Store. Order and activity records are kept for the Store&rsquo;s accounting. Email logs are cleared regularly.</p>
+      <h4>Your rights</h4><p>You may ask to see your information, correct it, ask us to stop using it or delete it, or take back your consent at any time. Deleting your account may not be possible while you still have an unpaid E-Lista balance. You also have the right to file a complaint with the National Privacy Commission (privacy.gov.ph).</p>
+      <h4>Contact</h4><p>Harold Salazar, harold.salazar@hannresorts.com, or see him at his workstation.</p>
+      <h4>Your consent</h4><p>By logging in or registering, you confirm that you have read this notice and agree to the collection and use of your information as described above.</p>
+      <p class="pv-sub" style="margin-top:10px"><i>Last updated: December 2026</i></p>
+    </div>
+    <div class="pv-foot"><button type="button" onclick="HASAuthUI.priv(false)">Close</button></div>
+  </div>
+</div>
+<div id="hasVisitPop" role="dialog" aria-modal="true" aria-labelledby="hvpTitle">
+  <div class="vp-card">
+    <div class="vp-ico">👀</div>
+    <h3 id="hvpTitle">You are browsing as a visitor</h3>
+    <p id="hvpText">Visitors can only look around. If you want to order, please create an account now on the log-in page.</p>
+    <button type="button" class="vp-go" onclick="HASAuth.logout(true)">Create my account now</button>
+    <button type="button" class="vp-later" id="hvpLater">Keep browsing</button>
+  </div>
+</div>
+<script>
+(function () {
+  const KEY = 'hasSession', LAST = 'hasLastEmail';
+  const $ = id => document.getElementById(id);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PIN_RE = /^\d{4,10}$/;
+
+  const Auth = window.HASAuth = {
+    user: null,
+    token: '',
+    _fns: [],
+    onLogin(fn) { this._fns.push(fn); if (this.user) fn(this.user); },
+    greeting() {
+      const h = new Date().getHours();
+      return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + (this.user ? this.user.alias || 'friend' : 'friend');
+    },
+    // Visitors (view only) get this reminder instead of ordering / E-Lista / item requests
+    visitorPopup(what, onClose) {
+      const texts = {
+        order: 'Visitors can only look around, so you cannot place an order yet. If you want to order, please create an account now on the log-in page.',
+        elista: 'E-Lista is only for registered customers. If you want to order and view your E-Lista balance, please create an account now on the log-in page.',
+        request: 'Requests are only for registered customers. Please create an account now on the log-in page first.',
+        orders: 'My Orders is only for registered customers. Please create an account now on the log-in page to place and track your orders.',
+        chat: 'Chat is only for registered customers. Please create an account now on the log-in page to message the store.'
+      };
+      $('hvpText').textContent = texts[what] || texts.order;
+      $('hasVisitPop').classList.add('show');
+      $('hvpLater').textContent = onClose ? 'Back to the store' : 'Keep browsing';
+      $('hvpLater').onclick = () => { $('hasVisitPop').classList.remove('show'); if (onClose) onClose(); };
+    },
+    logout(toRegister) {
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (toRegister) sessionStorage.setItem('hasGoRegister', '1'); } catch (e) {}
+      // go back to the clean store address (inside Apps Script a plain reload only shows a blank frame)
+      const base = window.HAS_BASE || '';
+      if (base) { hasNav(base); }
+      else location.reload();
+    },
+    // Seller only: opens this page in a phone-sized window, so you can see what customers see on their phones
+    preview(page) {
+      const w = window.open('', 'hasMobilePreview', 'popup=yes,width=412,height=880,left=80,top=40');   // opened at once so the browser allows it
+      if (!w) { alert('Your browser blocked the pop-up window. Please allow pop-ups for this site and tap the button again.'); return false; }
+      const base = window.HAS_BASE || '';
+      const url = base + (page ? '?page=' + page : '');
+      const go = u => { try { w.location.href = u; w.focus(); } catch (e) { w.close(); } };
+      if (!this.token || !base) { go(url || location.href); return false; }
+      google.script.run
+        .withSuccessHandler(h => go(url + (url.indexOf('?') > -1 ? '&' : '?') + 'h=' + encodeURIComponent(h)))
+        .withFailureHandler(() => go(url))
+        .createHandoff(this.token);
+      return false;
+    },
+    // Opens another page of the store (Store / E-Lista) and keeps you logged in there
+    link(a) {
+      const url = a.href;
+      const nav = u => hasNav(u);
+      if (!this.token) { nav(url); return false; }
+      if (this.user && this.user.viewer && /page=elista/.test(url)) { this.visitorPopup('elista'); return false; }
+      google.script.run
+        .withSuccessHandler(h => nav(url + (url.indexOf('?') > -1 ? '&' : '?') + 'h=' + encodeURIComponent(h)))
+        .withFailureHandler(() => nav(url))
+        .createHandoff(this.token);
+      return false;
+    }
+  };
+
+  // Opens a store address in the whole window. Inside the GitHub page (HAS_EMBED) it asks that page to load it in its frame instead,
+  // so people stay on the GitHub address.
+  window.hasNav = function (u) {
+    if (window.HAS_EMBED) {
+      if (u.indexOf('embed=1') === -1) u += (u.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+      try { window.top.postMessage({ hasNav: u }, '*'); return; } catch (e) {}
+    }
+    try { window.top.location.href = u; } catch (e) { window.open(u, '_top'); }
+  };
+
+  function readStored() {
+    try { return JSON.parse(sessionStorage.getItem(KEY) || 'null') || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function writeStored(token, remember, email) {
+    try {
+      localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+      (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify({ t: token }));
+      if (remember && email) localStorage.setItem(LAST, email); else localStorage.removeItem(LAST);
+    } catch (e) {}
+  }
+  function lastEmail() { try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; } }
+
+  function showView(id) {
+    ['hlLoading', 'hlLogin', 'hlSetup', 'hlRegister', 'hlHello'].forEach(v => $(v).classList.toggle('show', v === id));
+    const first = { hlLogin: 'hlEmail', hlSetup: 'hlSetEmail', hlRegister: 'hlRegEmail' }[id];
+    if (first) {
+      const typed = ($('hlEmail').value || $('hlSetEmail').value || $('hlRegEmail').value || '').trim();
+      if (typed) { ['hlEmail', 'hlSetEmail', 'hlRegEmail'].forEach(f => { if (!$(f).value) $(f).value = typed; }); }
+      setTimeout(() => { try { $(id === 'hlLogin' && $('hlEmail').value ? 'hlPin' : first).focus(); } catch (e) {} }, 60);
+    }
+  }
+  function msg(id, text, ok) { const el = $(id); el.textContent = text || ''; el.className = 'hl-msg' + (ok ? ' ok' : ''); }
+  function err(e, fallback) { return (e && e.message) || fallback; }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+
+  function finish(sess, remember, withHello) {
+    Auth.token = sess.token;
+    Auth.user = { email: sess.email, alias: sess.alias || '', seller: !!sess.seller, viewer: !!sess.viewer };
+    if (Auth.user.viewer) remember = false;   // the shared visitor account is never saved on the device
+    writeStored(sess.token, remember, sess.email);
+    const open = () => {
+      $('hasLogin').hidden = true;
+      document.body.style.overflow = '';
+      Auth._fns.forEach(fn => { try { fn(Auth.user); } catch (e) { if (window.console) console.error(e); } });
+    };
+    if (withHello) {
+      $('hlHelloText').textContent = Auth.greeting() + '! 👋';
+      $('hlHelloSub').textContent = Auth.user.seller ? 'Seller access is on. Opening the store...' : Auth.user.viewer ? 'Visitor mode: view only. Opening the store...' : 'Opening the store...';
+      showView('hlHello');
+      setTimeout(open, 1300);
+    } else {
+      open();
+    }
+  }
+
+  const UI = window.HASAuthUI = {
+    show: showView,
+    priv(on) { const el = $('hasPrivPop'); el.classList.toggle('show', !!on); if (on) { const b = $('hpvBody'); if (b) b.scrollTop = 0; } },
+    eye(id, btn) { const i = $(id); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show'; },
+
+    doLogin() {
+      const email = $('hlEmail').value.trim(), pin = $('hlPin').value.trim();
+      if (!EMAIL_RE.test(email) && email !== '12345') { msg('hlLoginMsg', 'Please enter your registered email.'); return; }
+      if (!pin) { msg('hlLoginMsg', 'Please enter your PIN.'); return; }
+      const remember = $('hlRemLogin').checked, btn = $('hlLoginBtn');
+      busy(btn, true, 'Logging in...'); msg('hlLoginMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Log in'); $('hlPin').value = ''; if (s.viewer) $('hlEmail').value = ''; finish(s, remember, true); })
+        .withFailureHandler(e => {
+          busy(btn, false, 'Log in');
+          if ($('hlEmail').value.trim() === '12345') { $('hlEmail').value = ''; $('hlPin').value = ''; }
+          const m = err(e, 'Unable to log in. Please try again.');
+          if (/set up your PIN/i.test(m)) {
+            msg('hlLoginMsg', 'You have not set up your PIN yet. Please tap "Already registered, but PIN not yet set up?" below.');
+            const l = $('hlToSetup'); l.classList.remove('hl-flash'); void l.offsetWidth; l.classList.add('hl-flash');
+          } else if (/not registered/i.test(m)) {
+            msg('hlLoginMsg', m + '\nNew here? Tap "New customer? Register here" below.');
+          } else { msg('hlLoginMsg', m); }
+        })
+        .login(email, pin, remember);
+    },
+
+    // "Visit the site?" tick box: fills in the shared visitor account and logs in
+    visit() {
+      $('hlEmail').value = '12345'; $('hlPin').value = '12345'; $('hlRemLogin').checked = false;
+      UI.doLogin();
+      setTimeout(() => { $('hlVisit').checked = false; }, 400);
+    },
+
+    sendCode() {
+      const email = $('hlSetEmail').value.trim();
+      if (!EMAIL_RE.test(email)) { msg('hlSetMsg', 'Please enter your registered email.'); return; }
+      const btn = $('hlSendCode');
+      busy(btn, true, 'Sending...'); msg('hlSetMsg', '');
+      google.script.run
+        .withSuccessHandler(() => {
+          $('hlSetFields').style.display = 'block';
+          $('hlWait').style.display = 'block';
+          msg('hlSetMsg', 'Code sent! Please check your email (and Spam / Junk).', true);
+          let left = 60; btn.textContent = 'Send again in ' + left + 's';
+          const t = setInterval(() => {
+            left--;
+            if (left <= 0) { clearInterval(t); busy(btn, false, 'Send the code again'); }
+            else btn.textContent = 'Send again in ' + left + 's';
+          }, 1000);
+          setTimeout(() => { try { $('hlCode').focus(); } catch (e) {} }, 60);
+        })
+        .withFailureHandler(e => { busy(btn, false, 'Send code to my email'); msg('hlSetMsg', err(e, 'Unable to send the code.')); })
+        .sendPinSetupCode(email);
+    },
+
+    savePin() {
+      const email = $('hlSetEmail').value.trim(), code = $('hlCode').value.trim();
+      const p1 = $('hlNewPin').value.trim(), p2 = $('hlNewPin2').value.trim();
+      if (!/^\d{6}$/.test(code)) { msg('hlSetMsg', 'Please enter the 6-digit code from your email.'); return; }
+      if (!PIN_RE.test(p1)) { msg('hlSetMsg', 'Your PIN must be 4 to 10 digits (numbers only).'); return; }
+      if (p1 !== p2) { msg('hlSetMsg', 'The two PINs do not match.'); return; }
+      if (!$('hlAgreeSetup').checked) { msg('hlSetMsg', 'Please tick the box to confirm you agree to the Privacy Notice.'); return; }
+      const remember = $('hlRemSetup').checked, btn = $('hlSavePin');
+      busy(btn, true, 'Saving...'); msg('hlSetMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Save PIN and log in'); finish(s, remember, true); })
+        .withFailureHandler(e => { busy(btn, false, 'Save PIN and log in'); msg('hlSetMsg', err(e, 'Unable to save the PIN.')); })
+        .setupPin(email, code, p1, remember);
+    },
+
+    doRegister() {
+      const email = $('hlRegEmail').value.trim(), alias = $('hlRegAlias').value.trim().replace(/\s+/g, ' ');
+      const p1 = $('hlRegPin').value.trim(), p2 = $('hlRegPin2').value.trim();
+      if (!EMAIL_RE.test(email)) { msg('hlRegMsg', 'Please enter a valid email address.'); return; }
+      if (alias.length < 2) { msg('hlRegMsg', 'Please enter your alias or nickname.'); return; }
+      if (!PIN_RE.test(p1)) { msg('hlRegMsg', 'Your PIN must be 4 to 10 digits (numbers only).'); return; }
+      if (p1 !== p2) { msg('hlRegMsg', 'The two PINs do not match.'); return; }
+      if (!$('hlAgreeReg').checked) { msg('hlRegMsg', 'Please tick the box to confirm you agree to the Privacy Notice.'); return; }
+      const remember = $('hlRemReg').checked, btn = $('hlRegBtn');
+      busy(btn, true, 'Creating your account...'); msg('hlRegMsg', '');
+      google.script.run
+        .withSuccessHandler(s => { busy(btn, false, 'Register and log in'); finish(s, remember, true); })
+        .withFailureHandler(e => { busy(btn, false, 'Register and log in'); msg('hlRegMsg', err(e, 'Unable to register. Please try again.')); })
+        .registerCustomer(email, alias, p1, remember);
+    }
+  };
+
+  // ---- start: handoff from the other page, or a saved log-in, or show the log-in form ----
+  document.body.style.overflow = 'hidden';
+  const saved = lastEmail();
+  if (saved) { $('hlEmail').value = saved; $('hlRemLogin').checked = true; }
+
+  function showLogin() { showView('hlLogin'); }
+  function trySaved() {
+    try { if (sessionStorage.getItem('hasGoRegister')) { sessionStorage.removeItem('hasGoRegister'); showView('hlRegister'); return; } } catch (e) {}
+    const s = readStored();
+    if (!s || !s.t) { showLogin(); return; }
+    google.script.run
+      .withSuccessHandler(p => finish({ token: s.t, email: p.email, alias: p.alias, seller: p.seller, viewer: p.viewer }, !!(function () { try { return localStorage.getItem(KEY); } catch (e) { return false; } })(), false))
+      .withFailureHandler(() => { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} showLogin(); })
+      .whoAmI(s.t);
+  }
+
+  if (window.HAS_HANDOFF) {
+    google.script.run
+      .withSuccessHandler(s => finish(s, !!s.remember, false))
+      .withFailureHandler(() => trySaved())
+      .exchangeHandoff(window.HAS_HANDOFF);
+  } else {
+    trySaved();
+  }
+})();
+</script>
+<script>
+window.HASInstallTip = (function () {
+  var KEY = 'hasInstallTip';
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  function show() {
+    var box = document.getElementById('hlInstall'), st = document.getElementById('hlInstallSteps');
+    if (!box || seen() || standalone() || !window.HAS_EMBED) return;   // only on the GitHub link (it carries the icon)
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
+    var a = '<b>iPhone:</b> tap Share, then <b>Add to Home Screen</b>.', b = '<b>Android:</b> tap &#8942;, then <b>Add to Home screen</b>.';
+    st.innerHTML = ios ? a : and ? b : a + '<br>' + b;
+    box.style.display = '';
+  }
+  function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} var box = document.getElementById('hlInstall'); if (box) box.style.display = 'none'; }
+  setTimeout(show, 300);
+  return { done: done };
+})();
+</script>
+<!-- ===== NEW STORE PREVIEW BANNER (removed at the switch-over) ===== -->
+<style>#v2Banner{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#FFC24B;color:#292431;font:800 13px 'Segoe UI',Arial,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;pointer-events:none}</style>
+<div id="v2Banner">🧪 New store preview · Phase 4 · Seller Portal</div>
+
+
+<div id="app" style="display:none">
+<header class="top">
+  <div class="brand"><span class="has-logo-tile"><svg role="img" aria-label="HAS logo"><use href="#hasMark"></use></svg></span><div>Seller Portal<small>HAS MINI SARI-SARI STORE</small></div></div>
+  <div class="tools">
+    <span style="position:relative"><button type="button" class="hb bell" id="bellBtn" data-act="bell" title="Notifications" aria-label="Notifications">🔔<span class="badge" id="bellBadge">0</span></button><div class="pop" id="bellPop"></div></span>
+    <a class="hb" id="storeTop" href="./" target="_top" onclick="return HASAuth.link(this)" aria-label="Store" title="Store">🛒 <span class="hl">Store</span></a>
+    <button type="button" class="hb" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="tMenu">☰</button>
+    <div class="tmenu" id="tMenu">
+    <button type="button" class="hb" id="soundBtn" data-act="sound" title="New order sound">🔊 <span class="hl">Sound on</span></button>
+    <a class="hb" id="storeLink" href="./" target="_top" onclick="return HASAuth.link(this)">🛒 <span class="hl">Store</span></a>
+    <a class="hb" id="elistaLink" href="elista.html" target="_top" onclick="return HASAuth.link(this)">💳 <span class="hl">E-Lista</span></a>
+    <button type="button" class="hb" onclick="HASAuth.logout()">🔓 <span class="hl">Log out</span></button>
+    <span id="verTag" style="display:block;font-size:11px;opacity:.55;text-align:center;padding:6px 4px 2px"></span>
+<script>try{google.script.run.withSuccessHandler(function(v){var e=document.getElementById("verTag");if(e&&v)e.textContent="Version "+v;}).appVersion();}catch(x){}</script>
+    </div>
+  </div>
+</header>
+<script>
+(function(){
+  var b=document.getElementById('menuBtn'),m=document.getElementById('tMenu');
+  if(!b||!m)return;
+  function set(o){m.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.innerHTML=o?'\u2715':'\u2630';}
+  b.addEventListener('click',function(e){e.stopPropagation();set(!m.classList.contains('open'));});
+  m.addEventListener('click',function(e){if(e.target.closest('a,button'))set(false);});
+  document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+  
+})();
+</script>
+<div class="tabs" id="tabs"></div>
+<main><div class="panel" id="panel"></div></main>
+<nav class="sdock" id="sdock" aria-label="Seller sections">
+  <button type="button" class="sd" data-act="tab" data-tab="orders" data-k="orders"><i>📦</i><span>Orders</span><b class="sdb"></b></button>
+  <button type="button" class="sd" data-act="tab" data-tab="inventory" data-k="inventory"><i>🗃️</i><span>Inventory</span><b class="sdb"></b></button>
+  <button type="button" class="sd" data-act="tab" data-tab="messages" data-k="messages"><i>💬</i><span>Chat</span><b class="sdb"></b></button>
+  <button type="button" class="sd" data-act="tab" data-tab="placeholder" data-k="placeholder"><i>🗂️</i><span>Transfers</span><b class="sdb"></b></button>
+  <button type="button" class="sd" id="sdMoreBtn" aria-haspopup="true" aria-expanded="false"><i>⚙️</i><span>More</span><b class="sdb"></b></button>
+</nav>
+<div class="sdsheet" id="sdSheet" role="menu">
+  <button type="button" data-act="tab" data-tab="alerts" data-k="alerts">⚠️ Alerts<b class="sdb"></b></button>
+  <button type="button" data-act="tab" data-tab="advances" data-k="advances">💰 Advances<b class="sdb"></b></button>
+  <button type="button" data-act="tab" data-tab="voucher" data-k="voucher">🎟️ Voucher<b class="sdb"></b></button>
+  <button type="button" data-act="tab" data-tab="requests" data-k="requests">📝 Requests<b class="sdb"></b></button>
+  <button type="button" data-act="tab" data-tab="settle" data-k="settle">💳 Settle E-Lista<b class="sdb"></b></button>
+  <button type="button" data-act="tab" data-tab="access" data-k="access">🔑 Access<b class="sdb"></b></button>
+</div>
+<script>
+(function(){
+  var MORE=['alerts','advances','voucher','requests','settle','access'];
+  var dock=document.getElementById('sdock'),sheet=document.getElementById('sdSheet'),mb=document.getElementById('sdMoreBtn');
+  function setSheet(o){sheet.classList.toggle('show',o);mb.setAttribute('aria-expanded',o?'true':'false');}
+  mb.addEventListener('click',function(e){e.stopPropagation();setSheet(!sheet.classList.contains('show'));});
+  sheet.addEventListener('click',function(e){if(e.target.closest('button'))setSheet(false);});
+  document.addEventListener('click',function(e){if(!sheet.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))setSheet(false);});
+  function bd(k){var t=document.querySelector('.tab[data-t="'+k+'"] .badge');return t&&t.classList.contains('show')?(t.textContent||'').trim():'';}
+  function put(el,v){el.textContent=v;el.style.display=v&&v!=='0'?'inline-flex':'none';}
+  function sync(){
+    var on=document.querySelector('.tab.on'),cur=on?on.dataset.t:'',sum=0;
+    document.querySelectorAll('#sdock .sd[data-k],#sdSheet button[data-k]').forEach(function(b){
+      var k=b.dataset.k;b.classList.toggle('on',k===cur);put(b.querySelector('.sdb'),bd(k));
+    });
+    MORE.forEach(function(k){sum+=parseInt(bd(k),10)||0;});
+    mb.classList.toggle('on',MORE.indexOf(cur)>-1);put(mb.querySelector('.sdb'),sum?String(sum):'');
+  }
+  setInterval(sync,500);document.addEventListener('click',function(){setTimeout(sync,60);});sync();
+})();
+</script>
+</div>
+
+<div id="denied" class="noaccess" style="display:none">
+  <div style="font-size:40px">🔒</div>
+  <h2>Seller access only</h2>
+  <p class="muted">This page is for the seller. If you are the seller, make sure the word <b>Seller</b> is in column F (Access) of your CustomerMaster row.</p>
+  <a class="btn" href="./" target="_top" style="display:inline-block;text-decoration:none">Back to the store</a>
+</div>
+
+<div class="mb" id="mb"><div class="md" id="md"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const peso = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const TABS = [['orders', '📦 Orders'], ['messages', '💬 Messages'], ['inventory', '🗃️ Inventory'], ['placeholder', '🗂️ Transfer'], ['alerts', '⚠️ Alerts'], ['advances', '💰 Advances'], ['voucher', '🎟️ Voucher'], ['requests', '📝 Requests'], ['settle', '💳 Settle E-Lista'], ['access', '🔑 Access']];
+  const S = { phQ: [], tab: 'orders', sum: { pendingOrders: [], requests: 0, notices: 0, voucherRequests: 0 }, seen: null, sound: true, inv: null, data: {} };
+
+  /* ---------- helpers ---------- */
+  function api(name /*, ...args */) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    return new Promise((resolve, reject) => {
+      const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[name].apply(r, [HASAuth.token].concat(args));
+    }).catch(e => {
+      const m = (e && e.message) || 'Something went wrong. Please try again.';
+      if (/log-in has expired|seller only/i.test(m)) { HASAuth.logout(); }
+      throw new Error(m);
+    });
+  }
+  let toastT;
+  function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = (bad ? 'err ' : '') + 'show'; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', bad ? 4500 : 2500); }
+  function fail(e) { toast(e.message, true); }
+  function busy(btn, on, txt) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt || 'Please wait...'; btn.disabled = true; } else { btn.textContent = btn.dataset.t || btn.textContent; btn.disabled = false; } }
+  function modal(html) { $('md').innerHTML = html; $('mb').classList.add('show'); }
+  function closeModal() { $('mb').classList.remove('show'); $('md').innerHTML = ''; }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mb') && $('mb').classList.contains('show')) closeModal(); });   // Esc closes the pop-up
+  const val = id => ($(id) ? $(id).value : '');
+
+  /* ---------- sound + notifications ---------- */
+  let actx = null;
+  function audioReady() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx.state === 'running'; } catch (e) { return false; } }
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, audioReady, { once: false, passive: true }));
+  function chime() {
+    if (!S.sound || !audioReady()) return false;
+    const t0 = actx.currentTime;
+    [[880, 0], [1175, .18], [1568, .36], [1175, .6], [1568, .78]].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.35, t0 + d + .03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + .35);
+      o.start(t0 + d); o.stop(t0 + d + .4);
+    });
+    return true;
+  }
+  function renderSoundBtn() { $('soundBtn').innerHTML = (S.sound ? '🔊' : '🔇') + ' <span class="hl">' + (S.sound ? 'Sound on' : 'Sound off') + '</span>'; }
+
+  function totalAlerts() { return S.sum.pendingOrders.length + S.sum.requests + S.sum.notices + S.sum.voucherRequests + (S.sum.advRequests || 0) + (S.sum.chats || 0); }
+  function setBadge(el, n) { el.textContent = n > 99 ? '99+' : n; el.classList.toggle('show', n > 0); }
+  function paintBadges() {
+    const m = { orders: S.sum.pendingOrders.length, messages: S.sum.chats || 0, voucher: S.sum.voucherRequests, requests: S.sum.requests, settle: S.sum.notices, inventory: 0, placeholder: 0, alerts: 0, advances: S.sum.advRequests || 0, access: 0 };
+    document.querySelectorAll('.tab').forEach(t => setBadge(t.querySelector('.badge'), m[t.dataset.tab] || 0));
+    setBadge($('bellBadge'), totalAlerts());
+    document.title = (totalAlerts() ? '(' + totalAlerts() + ') ' : '') + 'Seller Portal | HAS Mini Sari-Sari Store';
+    const rows = [['orders', '📦 Orders to process', S.sum.pendingOrders.length], ['messages', '💬 Customer messages', S.sum.chats || 0], ['voucher', '🎟️ Voucher adjust requests', S.sum.voucherRequests], ['advances', '💰 Advances top-up requests', S.sum.advRequests || 0], ['requests', '📝 New item requests', S.sum.requests], ['settle', '💳 "I\'ve paid" notices', S.sum.notices]].filter(r => r[2] > 0);
+    $('bellPop').innerHTML = rows.length ? rows.map(r => '<button type="button" data-act="goto" data-tab="' + r[0] + '"><span>' + r[1] + '</span><span class="pill bad">' + r[2] + '</span></button>').join('') : '<div class="none">✅ Nothing waiting. You are all caught up.</div>';
+  }
+
+  async function poll(first) {
+    if (document.hidden && !first) return;   // the tab is in the background: wait until it is opened again
+    try {
+      const s = await api('sellerSummary');
+      const prev = S.seen;
+      const prevChats = S.sum.chats || 0;
+      S.sum = s; paintBadges();
+      if ((s.chats || 0) > prevChats && prev) { chime(); toast('💬 New message from a customer'); if (S.tab === 'messages') cxRefreshList(); }
+      const fresh = prev ? s.pendingOrders.filter(n => prev.indexOf(n) === -1) : [];
+      S.seen = s.pendingOrders.slice();
+      if (fresh.length) {
+        const played = chime();
+        const b = $('bellBtn'); b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
+        toast('🔔 You have received ' + fresh.length + ' new order' + (fresh.length > 1 ? 's' : '') + '!');
+        if (S.tab === 'orders') loadTab('orders', true);
+        if (!played && S.sound) $('soundBtn').title = 'Tap anywhere on the page once to allow the sound';
+      }
+    } catch (e) { /* the next check will try again */ }
+  }
+
+  /* ---------- tabs ---------- */
+  function buildTabs() {
+    $('tabs').innerHTML = TABS.map(t => '<button type="button" class="tab" data-act="tab" data-tab="' + t[0] + '" data-t="' + t[0] + '"><span>' + t[1] + '</span><span class="badge">0</span></button>').join('');
+    document.querySelectorAll('.tab').forEach(t => { t.dataset.tab = t.dataset.t; });
+  }
+  function selectTab(t) {
+    if (t !== 'messages') cxStop();
+    S.tab = t;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+    loadTab(t);
+  }
+  function loadTab(t, quiet) {
+    if (!quiet) $('panel').innerHTML = '<div class="empty">Loading...</div>';
+    const fn = { orders: tabOrders, messages: tabMessages, inventory: tabInventory, placeholder: tabPlaceholder, alerts: tabAlerts, advances: tabAdvances, voucher: tabVoucher, requests: tabRequests, settle: tabSettle, access: tabAccess }[t];
+    fn().catch(e => { if (S.tab === t) $('panel').innerHTML = '<div class="empty">' + esc(e.message) + '<br><br><button class="btn" data-act="retry">Try again</button></div>'; });
+  }
+
+  /* ===== 1. ORDERS ===== */
+  async function tabOrders() {
+    const mode = S.data.ordMode || 'open';
+    const list = await api('sellerGetOrders', mode);
+    if (S.tab !== 'orders') return;
+    if (mode === 'open') S.data.openN = list.length;
+    const cards = list.map(o => {
+      const isOpen = mode === 'open';
+      const lack = o.items.some(i => i.stock != null && i.stock < i.qty);
+      return '<div class="card' + (isOpen ? ' new' : '') + '"><div class="row sp"><b>' + esc(o.alias || o.email) + '</b><span class="pill ' + (o.payment === 'E-Lista' ? 'warn' : '') + '">' + esc(o.payment) + '</span></div>' +
+        '<div class="muted">' + esc(o.orderNo) + ' · ' + esc(o.time) + '</div>' +
+        '<div class="items">' + o.items.map(i => '<div class="it"><span>' + esc(i.name) + ' × ' + i.qty + (i.stock != null && i.stock < i.qty ? ' <span class="pill bad">stock ' + i.stock + '</span>' : '') + '</span><span>' + peso(i.amount) + '</span></div>').join('') + '</div>' +
+        '<div class="row sp"><b>Total ' + peso(o.total) + '</b>' +
+        (isOpen ? '<div class="row"><button type="button" class="btn ghost sm" data-act="cancelorder" data-no="' + esc(o.orderNo) + '">✖ Cancel order</button><button type="button" class="btn" data-act="ready" data-no="' + esc(o.orderNo) + '">✅ Ready for pick-up</button></div>' : (/^cancel/i.test(o.status) ? '<span class="pill bad">Cancelled</span>' : '<span class="pill ok">Processed ' + esc(o.invoice) + '</span>')) + '</div>' +
+        (isOpen && lack ? '<div class="hint">⚠️ Some items are higher than the stock on hand.</div>' : '') + '</div>';
+    }).join('');
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Orders</h2><div class="muted">The stock is already taken when the customer orders. Tap “Ready for pick-up” when the order is packed: it records the sale and emails the customer. “Cancel order” puts the stock back.</div></div>' +
+      '<div class="row"><button type="button" class="btn ' + (mode === 'open' ? '' : 'ghost') + ' sm" data-act="ordmode" data-m="open">To process (' + (S.data.openN == null ? S.sum.pendingOrders.length : S.data.openN) + ')</button><button type="button" class="btn ' + (mode === 'done' ? '' : 'ghost') + ' sm" data-act="ordmode" data-m="done">History (latest 40)</button><button type="button" class="btn ghost sm" data-act="retry">↻ Refresh</button></div></div>' +
+      (cards ? '<div class="cards">' + cards + '</div>' : '<div class="empty">' + (mode === 'open' ? '🎉 No orders waiting.' : 'No processed or cancelled orders yet.') + '</div>');
+  }
+
+  /* ===== 2. INVENTORY ===== */
+  async function tabInventory() {
+    const d = await api('sellerGetInventory');
+    S.inv = d;
+    if (S.tab !== 'inventory') return;
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Inventory</h2><div class="muted">Update stock, edit product details or add a new product. The list re-sorts itself like your sheet.</div></div><button type="button" class="btn" data-act="addprod">➕ Add new product</button></div>' +
+      '<div class="grid2"><div class="f" style="flex:2 1 220px"><label>Search</label><input type="search" id="invQ" placeholder="Product or category" oninput="HASSeller.invFilter()"></div>' +
+      '<div class="f"><label>Show</label><select id="invF" onchange="HASSeller.invFilter()"><option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="oos">Out of stock</option><option value="low">Low stock (1 to 3)</option><option value="sale">On sale</option><option value="new">NEW</option></select></div>' +
+      '<div class="f"><label>Sort by</label><select id="invS" onchange="HASSeller.invFilter()"><option value="">Sheet order</option><option value="cat"' + (S.invSort === 'cat' ? ' selected' : '') + '>Category (A to Z)</option></select></div></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px 22px;margin:2px 0 10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="invAct"' + (S.invAct ? ' checked' : '') + ' onchange="HASSeller.invFilter()"> Show active only</label>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="invLow"' + (S.invLow ? ' checked' : '') + ' onchange="HASSeller.invFilter()"> Show 1-2 stock only</label></div>' +
+      '<div class="list" id="invList"></div><div class="muted" id="invCount" style="margin-top:8px"></div>';
+    invFilter();
+  }
+  function invFilter() {
+    if (!S.inv) return;
+    const q = val('invQ').trim().toLowerCase(), f = val('invF') || 'all';
+    S.invAct = !!($('invAct') && $('invAct').checked); S.invLow = !!($('invLow') && $('invLow').checked);
+    let a = S.inv.items.filter(i => (!S.invAct || i.status === 'active') && (!S.invLow || (i.stock >= 1 && i.stock <= 2)) && (!q || (i.name + ' ' + i.category).toLowerCase().indexOf(q) > -1) &&
+      (f === 'all' || (f === 'active' && i.status === 'active') || (f === 'inactive' && i.status === 'inactive') || (f === 'oos' && i.stock === 0) || (f === 'low' && i.stock >= 1 && i.stock <= 3) || (f === 'sale' && i.onSale) || (f === 'new' && i.isNew)));
+    S.invSort = val('invS') || '';
+    if (S.invSort === 'cat') a = a.slice().sort((x, y) => String(x.category || '').toLowerCase().localeCompare(String(y.category || '').toLowerCase()) || String(x.name).toLowerCase().localeCompare(String(y.name).toLowerCase()));
+    const shown = a.slice(0, 150);
+    $('invList').innerHTML = shown.length ? shown.map(i => '<div class="li"><img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="' + esc(i.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      '<div class="grow"><div class="nm">' + esc(i.name) + (i.isNew ? ' <span class="pill">NEW</span>' : '') + (i.onSale ? ' <span class="pill warn">SALE</span>' : '') + '</div>' +
+      '<div class="muted">' + esc(i.category) + ' · ' + (i.onSale && i.salePrice ? '<s>' + peso(i.orig) + '</s> ' + peso(i.salePrice) : peso(i.orig)) + (i.expiration ? ' · exp ' + esc(i.expiration) : '') + '</div></div>' +
+      '<span class="pill ' + (i.stock === 0 ? 'bad' : i.stock <= 3 ? 'warn' : 'ok') + '">Stock ' + i.stock + '</span>' + (i.status === 'inactive' ? '<span class="pill">inactive</span>' : '') +
+      '<div class="acts"><button type="button" class="btn ghost sm" data-act="stock" data-id="' + esc(i.id) + '">＋ Stock</button><button type="button" class="btn ghost sm" data-act="editprod" data-id="' + esc(i.id) + '">✏️ Edit</button></div></div>').join('') : '<div class="empty">No products found.</div>';
+    $('invCount').textContent = a.length + ' product(s)' + (a.length > shown.length ? ' (showing the first 150, use search)' : '');
+  }
+  /* ===== ALERTS: low stock and expiring soon ===== */
+  async function tabAlerts() {
+    const d = await api('sellerGetInventory');
+    S.inv = d;
+    if (S.tab !== 'alerts') return;
+    const now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const daysLeft = ex => ex ? Math.floor((Date.UTC(+ex.slice(0, 4), +ex.slice(5, 7) - 1, +ex.slice(8, 10)) - t0) / 86400000) : null;
+    const active = d.items.filter(i => i.status === 'active');
+    const low = active.filter(i => i.stock <= 1).sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name));
+    const soon = active.filter(i => i.stock > 0 && i.expiration && daysLeft(i.expiration) <= 14).sort((a, b) => daysLeft(a.expiration) - daysLeft(b.expiration));
+    const later = active.filter(i => i.stock > 0 && i.expiration && daysLeft(i.expiration) > 14 && daysLeft(i.expiration) <= 30).sort((a, b) => daysLeft(a.expiration) - daysLeft(b.expiration));   // 15 to 30 days
+    const later45 = active.filter(i => i.stock > 0 && i.expiration && daysLeft(i.expiration) > 30 && daysLeft(i.expiration) <= 45).sort((a, b) => daysLeft(a.expiration) - daysLeft(b.expiration));   // 31 to 45 days
+    const row = (i, extra) => '<div class="li"><img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="' + esc(i.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      '<div class="grow"><div class="nm">' + esc(i.name) + '</div><div class="muted">' + esc(i.category) + ' · ' + peso(i.orig) + '</div><div class="row" style="gap:6px;margin-top:5px;flex-wrap:wrap;justify-content:flex-start">' + extra + '</div></div>' +
+      '<div class="acts"><button type="button" class="btn ghost sm" data-act="stock" data-id="' + esc(i.id) + '">＋ Stock</button><button type="button" class="btn ghost sm" data-act="editprod" data-id="' + esc(i.id) + '">✏️ Edit</button></div></div>';
+    const stockPill = i => '<span class="pill ' + (i.stock === 0 ? 'bad' : 'warn') + '">' + (i.stock === 0 ? 'Out of stock' : 'Stock ' + i.stock) + '</span>';
+    const expPill = i => { const n = daysLeft(i.expiration); return '<span class="pill ' + (n < 0 ? 'bad' : 'warn') + '">' + (n < 0 ? 'Expired ' + (-n) + ' day' + (n === -1 ? '' : 's') + ' ago' : n === 0 ? 'Expires today' : 'Expires in ' + n + ' day' + (n === 1 ? '' : 's')) + '</span><span class="muted"> ' + esc(i.expiration) + '</span><span class="pill">Stock ' + i.stock + '</span>'; };
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Alerts</h2><div class="muted">Active products with stock of 1 or 0, and products that expire within 14, 30 or 45 days.</div></div><button type="button" class="btn ghost sm" data-act="retry">↻ Refresh</button></div>' +
+      '<h3 style="margin:18px 0 8px">📉 Low stock (' + low.length + ')</h3>' + (low.length ? '<div class="list">' + low.map(i => row(i, stockPill(i))).join('') + '</div>' : '<div class="empty">✅ Nothing is running low.</div>') +
+      '<h3 style="margin:22px 0 8px">⏳ Expiring within 14 days (' + soon.length + ')</h3>' + (soon.length ? '<div class="list">' + soon.map(i => row(i, expPill(i))).join('') + '</div>' : '<div class="empty">✅ Nothing is about to expire.</div>') +
+      '<h3 style="margin:22px 0 4px">📅 Expiring within 30 days (' + later.length + ')</h3><div class="muted" style="margin-bottom:8px">15 to 30 days from today. Items expiring within 14 days are listed above.</div>' + (later.length ? '<div class="list">' + later.map(i => row(i, expPill(i))).join('') + '</div>' : '<div class="empty">✅ Nothing expires between 15 and 30 days from now.</div>') +
+      '<h3 style="margin:22px 0 4px">🗓️ Expiring within 45 days (' + later45.length + ')</h3><div class="muted" style="margin-bottom:8px">31 to 45 days from today. Items expiring sooner are listed above.</div>' + (later45.length ? '<div class="list">' + later45.map(i => row(i, expPill(i))).join('') + '</div>' : '<div class="empty">✅ Nothing expires between 31 and 45 days from now.</div>');
+    S.sum.alerts = low.length + soon.length; paintBadges();
+  }
+
+  /* ===== PLACEHOLDER (evening stock waits here until you transfer it) ===== */
+  async function tabPlaceholder() {
+    const [d, inv] = await Promise.all([api('sellerGetPlaceholder'), api('sellerGetInventory')]);
+    if (S.tab !== 'placeholder') return;
+    S.inv = inv; S.ph = d;
+    const units = d.waiting.reduce((a, r) => a + r.qty, 0), newN = d.waiting.filter(r => r.isNew).length;
+    const tile = (cls, label, big, small) => '<div class="vtile ' + cls + '" style="cursor:default"><span class="vtl">' + label + '</span><b>' + big + '</b><span class="vtc">' + small + '</span></div>';
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Placeholder stock</h2><div class="muted">Enter tonight\'s stock here. Customers keep seeing the live stock until you transfer it.</div></div><button type="button" class="btn ghost sm" data-act="retry">↻ Refresh</button></div>' +
+      '<div class="vtiles">' + tile('', 'Waiting to transfer', d.waiting.length + ' item' + (d.waiting.length === 1 ? '' : 's'), '+' + units + ' stock' + (newN ? ' · ' + newN + ' new' : '')) +
+      tile('ok', 'Last transfer', d.last ? esc(d.last.time) : 'None yet', d.last ? esc(d.last.no) : '') + '<div id="phQTile"></div></div>' +
+      '<h3>1. Add stock</h3><div class="card"><div class="grid2" style="margin-top:0"><div class="f" style="flex:3 1 220px"><label>Search existing item</label><input type="search" id="phS" placeholder="Type a product name" oninput="HASSeller.phFind()" autocomplete="off"></div>' +
+      '<div class="f" style="flex:0 0 auto;justify-content:flex-end"><button type="button" class="btn ghost" data-act="phnew">➕ New item (not in store yet)</button></div></div><div id="phFound" style="margin-top:8px"></div></div>' +
+      '<h3>2. Added to list <span id="phQPill"></span></h3><div class="card" style="padding:0" id="phQBox"></div>' +
+      '<h3>3. Waiting to transfer ' + (d.waiting.length ? '<span class="pill warn">' + d.waiting.length + ' waiting</span>' : '') + '</h3><div class="card" style="padding:0" id="phWBox"></div>' +
+      '<div class="muted" style="margin-top:8px">Transfer adds the waiting stock on top of the live stock (the earliest expiry date is kept) and makes new items appear in the store.</div>' +
+      '<h3>4. Transferred <span id="phDPill"></span></h3><div class="card" style="padding:0" id="phDBox"></div>' +
+      '<div class="muted" style="margin-top:8px">Each transfer number is closed by default. Tap one to see the items that were added. Transferred rows are history and cannot be edited.</div>';
+    phPaintQ(); phPaintW(); phPaintD();
+  }
+  const phRow = (left, right) => '<div class="li"><div style="flex:1 1 240px;min-width:0">' + left + '</div><div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">' + right + '</div></div>';
+  function phFind() {
+    const q = val('phS').trim().toLowerCase(), box = $('phFound');
+    if (!box) return;
+    if (q.length < 2) { box.innerHTML = '<div class="muted">Type at least 2 letters to search the inventory.</div>'; return; }
+    const a = (S.inv ? S.inv.items : []).filter(i => (i.name + ' ' + i.category).toLowerCase().indexOf(q) > -1).slice(0, 12);
+    box.innerHTML = a.length ? '<div style="border:1px solid var(--line);border-radius:10px">' + a.map(i => phRow('<b>' + esc(i.name) + '</b><div class="muted">Live stock ' + i.stock + (i.expiration ? ' · Expires ' + esc(i.expiration) : '') + '</div>',
+      '<input type="number" min="1" step="1" inputmode="numeric" placeholder="Qty" id="phq_' + esc(i.id) + '" style="width:80px"><input type="date" id="phe_' + esc(i.id) + '" aria-label="Expiry of the new stock"><button type="button" class="btn sm" data-act="phadd" data-id="' + esc(i.id) + '">Add to list</button>')).join('') + '</div>' : '<div class="muted">No match. Use “New item” if it is not in the store yet.</div>';
+  }
+  function phPaintQ() {
+    const box = $('phQBox'); if (!box) return;
+    const q = S.phQ;
+    $('phQPill').innerHTML = q.length ? '<span class="pill warn">' + q.length + ' not saved</span>' : '';
+    $('phQTile').outerHTML = '<div id="phQTile" class="vtile" style="cursor:default"><span class="vtl">In your list (not saved)</span><b>' + q.length + ' item' + (q.length === 1 ? '' : 's') + '</b><span class="vtc">' + (q.length ? 'Tap Save to Placeholder' : 'Nothing yet') + '</span></div>';
+    box.innerHTML = q.length ? q.map((x, i) => phRow('<b>' + esc(x.name) + '</b> ' + (x.newItem ? '<span class="pill ok">NEW</span>' : '<span class="pill">Existing</span>') + '<div class="muted">+' + x.qty + (x.exp ? ' · expiry ' + esc(x.exp) : '') + (x.newItem ? ' · ' + esc(x.newItem.category) + ' · ' + peso(x.newItem.orig) + ' · hidden from the store until transfer' : '') + '</div>',
+      '<button type="button" class="btn ghost sm" data-act="phqrm" data-i="' + i + '">Remove</button>')).join('') +
+      '<div class="row sp" style="padding:12px;justify-content:flex-end"><button type="button" class="btn" id="phSave" data-act="phsave">💾 Save to Placeholder (' + q.length + ')</button></div>' : '<div class="empty">Nothing in your list yet. Search an item above, or add a new one.</div>';
+  }
+  function phPaintW() {
+    const box = $('phWBox'); if (!box) return;
+    const d = S.ph, st = r => '<span class="pill ' + (r.state === 'Waiting' ? 'warn' : 'ok') + '">' + r.state + '</span>';
+    const meta = r => '+' + r.qty + (r.exp ? ' · expiry ' + esc(r.exp) : '') + (r.tno ? ' · ' + esc(r.tno) : '');
+    const wl = d.waiting.map(r => phRow('<b>' + esc(r.name) + '</b> ' + (r.isNew ? '<span class="pill ok">NEW</span>' : '') + '<div class="muted">' + meta(r) + '</div>',
+      st(r) + '<button type="button" class="btn ghost sm" data-act="phedit" data-row="' + r.row + '" data-name="' + esc(r.name) + '" data-qty="' + r.qty + '">✏️ Edit qty</button><button type="button" class="btn ghost sm" data-act="phrm" data-row="' + r.row + '" data-name="' + esc(r.name) + '">Remove</button>')).join('');
+    const units = d.waiting.reduce((a, r) => a + r.qty, 0);
+    box.innerHTML = (wl || '<div class="empty">Nothing is waiting. Items you save appear here.</div>') +
+      (d.waiting.length ? '<div class="row sp" style="padding:12px;justify-content:flex-end"><button type="button" class="btn" style="background:var(--ok)" id="phGo" data-act="phgo" data-n="' + d.waiting.length + '" data-u="' + units + '">🚀 Transfer to Live Inventory (' + d.waiting.length + ')</button></div>' : '');
+  }
+  // Section 4: successful transfers, one collapsed group per transfer number (TRF-...)
+  function phPaintD() {
+    const box = $('phDBox'); if (!box) return;
+    const d = S.ph, groups = {}, order = [];
+    (d.done || []).forEach(r => { const k = r.tno || 'Earlier'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(r); });
+    order.sort((a, b) => a < b ? 1 : a > b ? -1 : 0);   // newest transfer first
+    $('phDPill').innerHTML = order.length ? '<span class="pill ok">' + order.length + ' transfer' + (order.length === 1 ? '' : 's') + '</span>' : '';
+    if (!order.length) { box.innerHTML = '<div class="empty">No transfers yet. Successful transfers appear here.</div>'; return; }
+    box.innerHTML = order.map(k => {
+      const rows = groups[k], u = rows.reduce((a, r) => a + r.qty, 0), m = String(k).match(/^TRF-(\d{4})(\d{2})(\d{2})/);
+      const when = d.last && d.last.no === k ? d.last.time : (m ? m[1] + '-' + m[2] + '-' + m[3] : '');
+      return '<details class="phg"><summary><span class="ar">▸</span><div style="flex:1 1 200px;min-width:0"><b>' + esc(k) + '</b><div class="muted">' + esc(when) + '</div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><span class="pill">' + rows.length + ' item' + (rows.length === 1 ? '' : 's') + '</span><span class="pill ok">+' + u + ' stock</span></div></summary>' +
+        '<div class="phgb">' + rows.map(r => phRow('<b>' + esc(r.name) + '</b> ' + (r.isNew ? '<span class="pill ok">NEW</span>' : '') + '<div class="muted">+' + r.qty + (r.exp ? ' · expiry ' + esc(r.exp) : '') + '</div>', '<span class="pill ok">Transferred</span>')).join('') + '</div></details>';
+    }).join('');
+  }
+  function phNewForm() {
+    const cats = (S.inv ? S.inv.categories : []).map(c => '<option value="' + esc(c) + '">').join('');
+    return '<h2>New item (not in store yet)</h2><div class="muted">It stays hidden from the store until you transfer.</div><div class="grid2">' +
+      '<div class="f" style="flex-basis:100%"><label>Product name</label><input type="text" id="nName" maxlength="60"></div>' +
+      '<div class="f"><label>Category</label><input type="text" id="nCat" list="nCatList"><datalist id="nCatList">' + cats + '</datalist></div>' +
+      '<div class="f"><label>Regular price (₱)</label><input type="number" id="nPrice" min="0" step="0.01" inputmode="decimal"></div>' +
+      '<div class="f"><label>Stock to add</label><input type="number" id="nQty" min="1" step="1" inputmode="numeric"></div>' +
+      '<div class="f"><label>Expiration date</label><input type="date" id="nExp"></div>' +
+      '<div class="f" style="flex-basis:100%"><label>Image (Google Drive link or file ID, optional)</label><input type="text" id="nImg" placeholder="Paste the Drive share link"></div></div>' +
+      '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="phnewadd">Add to list</button></div>';
+  }
+  function prodForm(p) {
+    const cats = (S.inv ? S.inv.categories : []).map(c => '<option value="' + esc(c) + '">').join('');
+    p = p || { name: '', category: '', orig: '', stock: 0, salePrice: '', salesQty: '', expiration: '', image: '', status: 'active', isNew: false };
+    return '<h2>' + (p.id ? 'Edit product' : 'Add new product') + '</h2>' +
+      '<div class="grid2"><div class="f" style="flex-basis:100%"><label>Product name</label><input type="text" id="pName" maxlength="60" value="' + esc(p.name) + '"></div>' +
+      '<div class="f"><label>Category</label><input type="text" id="pCat" list="catList" value="' + esc(p.category) + '"><datalist id="catList">' + cats + '</datalist></div>' +
+      '<div class="f"><label>Status</label><select id="pStatus"><option value="active"' + (p.status === 'active' ? ' selected' : '') + '>Active (shown in the store)</option><option value="inactive"' + (p.status === 'inactive' ? ' selected' : '') + '>Inactive (hidden)</option></select></div>' +
+      '<div class="f"><label>Regular price (₱)</label><input type="number" id="pPrice" min="0" step="0.01" inputmode="decimal" value="' + esc(p.orig) + '"></div>' +
+      '<div class="f"><label>Stock on hand</label><input type="number" id="pStock" min="0" step="1" inputmode="numeric" value="' + esc(p.stock) + '"></div>' +
+      '<div class="f"><label>Sales price (₱) <span class="muted">(blank = no sale)</span></label><input type="number" id="pSale" min="0" step="0.01" inputmode="decimal" value="' + esc(p.salePrice) + '"></div>' +
+      '<div class="f"><label>Sales qty <span class="muted">(blank = no sale)</span></label><input type="number" id="pSQ" min="0" step="1" inputmode="numeric" value="' + esc(p.salesQty) + '"></div>' +
+      '<div class="f"><label>Expiration date</label><input type="date" id="pExp" value="' + esc(p.expiration) + '"></div>' +
+      '<div class="f" style="flex-basis:100%"><label>Image (Google Drive link or file ID)</label><input type="text" id="pImg" placeholder="Paste the Drive share link" value="' + (p.id ? '' : esc(p.image)) + '"><span class="muted">' + (p.id ? 'Leave blank to keep the current image.' : 'Share the file as “Anyone with the link”, then paste the link here.') + '</span></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pNew"' + (p.isNew ? ' checked' : '') + '> Mark as NEW</label></div>' +
+      '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" id="pSave" data-act="saveprod" data-id="' + esc(p.id || '') + '">Save</button></div>';
+  }
+  function readProd(id, keepImage) {
+    const p = { id: id, name: val('pName'), category: val('pCat'), orig: val('pPrice'), stock: val('pStock'), salePrice: val('pSale'), salesQty: val('pSQ'), expiration: val('pExp'), status: val('pStatus'), isNew: $('pNew').checked, image: val('pImg') };
+    if (id && !p.image) { const cur = S.inv.items.find(i => i.id === id); p.image = cur ? cur.image : ''; }
+    return p;
+  }
+
+  /* ===== 3. ADVANCES ===== */
+  async function tabAdvances() {
+    const [d, c] = await Promise.all([api('sellerGetAdvances'), api('getCustomerEmails')]);
+    if (S.tab !== 'advances') return;
+    S.data.customers = c.filter(x => /@/.test(x.email));
+    S.data.advList = d.list;
+    const opts = S.data.customers.map(x => '<option value="' + esc(x.email) + '">' + esc(x.alias) + '</option>').join('');
+    const aOpen = (d.requests || []).filter(r => r.status.toLowerCase() === 'new');
+    const aDone = (d.requests || []).filter(r => r.status.toLowerCase() !== 'new').slice(0, 5);
+    const aCard = r => '<div class="card' + (r.status === 'New' ? ' new' : '') + '"><div class="row sp"><b>' + esc(r.alias || r.email) + '</b><span class="pill ' + (r.status === 'New' ? 'warn' : 'ok') + '">' + esc(r.status) + '</span></div>' +
+      '<div class="muted">' + esc(r.date) + ' · pays by ' + esc(r.method) + (r.items ? ' · ' + esc(r.items) : '') + '</div>' +
+      '<div class="items"><div class="it"><span>Order total</span><span>' + peso(r.orderTotal) + '</span></div><div class="it"><span>Advances available</span><span>' + peso(r.available) + '</span></div><div class="it"><span><b>Top-up to collect</b></span><span><b>' + peso(r.shortfall) + '</b></span></div></div>' +
+      (r.status === 'New' ? '<div class="row sp"><button type="button" class="btn ghost sm" data-act="adismiss" data-row="' + r.row + '">Dismiss</button><button type="button" class="btn sm" data-act="aapply" data-row="' + r.row + '" data-amt="' + r.shortfall + '" data-who="' + esc(r.alias || r.email) + '">Paid ✓ Add ' + peso(r.shortfall) + ' to advances</button></div>' : '') + '</div>';
+    $('panel').innerHTML = '<h2>Customer advances</h2><div class="muted">Add money a customer deposited. It is used when they order with Advances.</div>' +
+      '<h3>Customer requests to top up advances ' + (aOpen.length ? '<span class="pill bad">' + aOpen.length + ' new</span>' : '') + '</h3>' +
+      (aOpen.length || aDone.length ? '<div class="cards">' + aOpen.map(aCard).join('') + aDone.map(aCard).join('') + '</div>' : '<div class="muted">No requests. They appear here when a customer taps “Notify Harold” because the order is higher than their advances.</div>') +
+      '<div class="grid2"><div class="f" style="flex:2 1 240px"><label>Customer (type the email or alias)</label><input type="text" id="adEmail" list="adList" placeholder="Choose a customer" autocomplete="off"><datalist id="adList">' + opts + '</datalist></div>' +
+      '<div class="f"><label>Amount to add (₱)</label><input type="number" id="adAmt" step="0.01" inputmode="decimal" placeholder="e.g. 500"></div>' +
+      '<div class="f" style="flex:0 0 auto;justify-content:flex-end"><button type="button" class="btn" id="adBtn" data-act="addadv">Add to balance</button></div></div>' +
+      '<div class="hint">A minus number (for example -50) corrects a mistake. Every change is written in the Advances Log sheet.</div>' +
+      '<h3>Current balances</h3>' + (d.list.length ? '<div class="list"><table><thead><tr><th>Customer</th><th class="r">Balance</th><th class="r">On hold (pending orders)</th><th></th></tr></thead><tbody>' +
+        d.list.map(a => '<tr><td><b>' + esc(a.name || a.email) + '</b><div class="muted">' + esc(a.email) + '</div></td><td class="r"><b>' + peso(a.balance) + '</b></td><td class="r">' + (a.held ? peso(a.held) : '–') + '</td><td class="r"><button type="button" class="btn ghost sm" data-act="editadv" data-email="' + esc(a.email) + '">✏️ Edit</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">No advances yet.</div>') +
+      '<h3>Recent activity</h3>' + (d.log.length ? '<div class="list"><table><thead><tr><th>Date</th><th>Customer</th><th>What</th><th class="r">Amount</th><th class="r">Balance after</th></tr></thead><tbody>' +
+        d.log.map(l => '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.email) + '</td><td>' + esc(/^ORD/.test(l.order) ? 'Order ' + l.order : l.order) + '</td><td class="r" style="color:var(--' + (l.amount < 0 ? 'ok' : 'bad') + ')">' + (l.amount < 0 ? '+' : '−') + peso(Math.abs(l.amount)) + '</td><td class="r">' + peso(l.after) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">Nothing yet.</div>');
+  }
+
+  /* ===== 4. VOUCHER ===== */
+  async function tabVoucher() {
+    const d = await api('sellerGetVouchers');
+    if (S.tab !== 'voucher') return;
+    S.data.vouchers = d.vouchers;
+    const open = d.requests.filter(r => r.status.toLowerCase() === 'new');
+    const done = d.requests.filter(r => r.status.toLowerCase() !== 'new').slice(0, 5);
+    const reqCard = r => '<div class="card' + (r.status === 'New' ? ' new' : '') + '"><div class="row sp"><b>' + esc(r.alias || r.email) + '</b><span class="pill ' + (r.status === 'New' ? 'warn' : 'ok') + '">' + esc(r.status) + '</span></div>' +
+      '<div class="muted">' + esc(r.date) + ' · pays the difference by ' + esc(r.method) + '</div>' +
+      '<div class="items"><div class="it"><span>Voucher ' + esc(r.voucher) + '</span><span>' + peso(r.voucherAmount) + '</span></div><div class="it"><span>Order total</span><span>' + peso(r.orderTotal) + '</span></div><div class="it"><span><b>Difference to collect</b></span><span><b>' + peso(r.difference) + '</b></span></div></div>' +
+      (r.status === 'New' ? '<div class="row sp"><button type="button" class="btn ghost sm" data-act="vdismiss" data-row="' + r.row + '">Dismiss</button><button type="button" class="btn sm" data-act="vapply" data-row="' + r.row + '" data-amt="' + r.orderTotal + '" data-v="' + esc(r.voucher) + '">Paid ✓ Set voucher to ' + peso(r.orderTotal) + '</button></div>' : '') + '</div>';
+    const vt = { un: [0, 0], cl: [0, 0], ex: [0, 0] };
+    d.vouchers.forEach(v => { const k = v.claimed ? 'cl' : v.expired ? 'ex' : 'un'; vt[k][0]++; vt[k][1] += Number(v.amount) || 0; });
+    const vtile = (f, label, t, cls) => '<button type="button" class="vtile ' + cls + '" onclick="HASSeller.vPick(\'' + f + '\')"><span class="vtl">' + label + '</span><b>' + peso(t[1]) + '</b><span class="vtc">' + t[0] + ' voucher' + (t[0] === 1 ? '' : 's') + '</span></button>';
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Vouchers</h2><div class="muted">Edit voucher details, add new vouchers and handle customers who need their voucher adjusted.</div></div></div>' +
+      '<div class="vtiles">' + vtile('avail', 'Unclaimed balance', vt.un, 'ok') + vtile('claimed', 'Claimed (incl. adjusted)', vt.cl, '') + vtile('expired', 'Expired balance', vt.ex, 'bad') + '</div>' +
+      '<h3>Customer requests to adjust a voucher ' + (open.length ? '<span class="pill bad">' + open.length + ' new</span>' : '') + '</h3>' +
+      (open.length || done.length ? '<div class="cards">' + open.map(reqCard).join('') + done.map(reqCard).join('') + '</div>' : '<div class="muted">No requests. They appear here when a customer taps “Notify Harold” because the order is higher than the voucher.</div>') +
+      '<details><summary>➕ Add new vouchers</summary><div class="grid2"><div class="f"><label>How many (1 to 50)</label><input type="number" id="vCount" min="1" max="50" value="1" inputmode="numeric"></div><div class="f"><label>Amount each (₱)</label><input type="number" id="vAmt" min="1" step="0.01" inputmode="decimal"></div><div class="f"><label>Expires on (optional)</label><input type="date" id="vExp"></div><div class="f" style="flex:0 0 auto;justify-content:flex-end"><button type="button" class="btn" id="vAdd" data-act="addvouch">Create</button></div></div><div class="hint">Voucher numbers and redeem codes are made for you.</div></details>' +
+      '<h3>All vouchers</h3><div class="grid2" style="margin-top:0"><div class="f" style="flex:2 1 200px"><input type="search" id="vQ" placeholder="Search number, code or customer" oninput="HASSeller.vFilter()"></div><div class="f"><select id="vF" onchange="HASSeller.vFilter()"><option value="avail">Available</option><option value="claimed">Claimed</option><option value="expired">Expired</option><option value="all">All</option></select></div></div>' +
+      '<div class="list" id="vList"></div><div class="muted" id="vCountTxt" style="margin-top:8px"></div>';
+    vFilter();
+  }
+  function vPick(f) { const el = $('vF'); if (el) { el.value = f; vFilter(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+  function vFilter() {
+    const q = val('vQ').trim().toLowerCase(), f = val('vF') || 'avail';
+    const a = (S.data.vouchers || []).filter(v => (!q || (v.number + ' ' + v.code + ' ' + v.by).toLowerCase().indexOf(q) > -1) &&
+      (f === 'all' || (f === 'avail' && !v.claimed && !v.expired) || (f === 'claimed' && v.claimed) || (f === 'expired' && v.expired && !v.claimed)));
+    $('vList').innerHTML = a.length ? a.slice(0, 200).map(v => '<div class="li"><div class="grow"><div class="nm">' + esc(v.number) + ' · <span style="font-family:monospace">' + esc(v.code) + '</span></div><div class="muted">' + (v.claimed ? 'Claimed by ' + esc(v.by) + (v.order ? ' · ' + esc(v.order) : '') : 'Expires ' + esc(v.expires || 'never')) + '</div></div>' +
+      '<b>' + peso(v.amount) + '</b><span class="pill ' + (v.claimed ? '' : v.expired ? 'bad' : 'ok') + '">' + (v.claimed ? 'Claimed' : v.expired ? 'Expired' : 'Available') + '</span>' +
+      '<button type="button" class="btn ghost sm" data-act="editv" data-no="' + esc(v.number) + '">✏️ Edit</button></div>').join('') : '<div class="empty">No vouchers here.</div>';
+    $('vCountTxt').textContent = a.length + ' voucher(s)';
+  }
+
+  /* ===== 5. REQUESTS ===== */
+  async function tabRequests() {
+    const d = await api('sellerGetRequests');
+    if (S.tab !== 'requests') return;
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Item requests</h2><div class="muted">What customers asked you to stock.</div></div><button type="button" class="btn ghost sm" data-act="retry">↻ Refresh</button></div>' +
+      (d.list.length ? '<div class="cards">' + d.list.map(r => '<div class="card' + (r.status === 'New' ? ' new' : '') + '"><div class="row sp"><b>' + esc(r.alias || r.email) + '</b><span class="muted">' + esc(r.date) + '</span></div>' +
+        '<div class="items" style="white-space:pre-wrap">' + esc(r.text) + '</div>' +
+        '<div class="f"><label>Status</label><select data-act="reqstatus" data-row="' + r.row + '" data-email="' + esc(r.email) + '">' + d.statuses.map(s => '<option' + (s === r.status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div></div>').join('') + '</div>' : '<div class="empty">No requests yet.</div>');
+  }
+
+  /* ===== 6. SETTLE E-LISTA ===== */
+  async function tabSettle() {
+    const d = await api('sellerGetUnpaid');
+    if (S.tab !== 'settle') return;
+    S.data.unpaid = d;
+    const totalAll = d.customers.reduce((s, c) => s + c.total, 0);
+    const nCard = n => '<div class="card' + (n.status === 'New' ? ' new' : '') + '"><div class="row sp"><b>' + esc(n.alias || n.email) + '</b><span class="pill ' + (n.status === 'New' ? 'warn' : 'ok') + '">' + esc(n.status) + '</span></div>' +
+      '<div class="muted">' + esc(n.date) + '</div><div class="items"><div class="it"><span>Says they paid by <b>' + esc(n.method) + '</b></span><span>' + peso(n.amount) + '</span></div><div class="it"><span>Items covered</span><span>' + n.items + '</span></div></div>' +
+      (n.status === 'New' ? '<div class="row sp"><button type="button" class="btn ghost sm" data-act="ndismiss" data-row="' + n.row + '">Dismiss</button><button type="button" class="btn sm" data-act="nopen" data-email="' + esc(n.email) + '">Check &amp; settle ↓</button></div>' : '') + '</div>';
+    const newN = d.notices.filter(n => n.status.toLowerCase() === 'new');
+    $('panel').innerHTML = '<div class="row sp"><div><h2>Settle E-Lista</h2><div class="muted">Check your Maya / bank, then mark what the customer paid. Total unpaid: <b>' + peso(totalAll) + '</b> from ' + d.customers.length + ' customer(s).</div></div><button type="button" class="btn ghost sm" data-act="retry">↻ Refresh</button></div>' +
+      '<h3>“I\'ve paid” notices ' + (newN.length ? '<span class="pill bad">' + newN.length + ' new</span>' : '') + '</h3>' +
+      (d.notices.length ? '<div class="cards">' + d.notices.slice(0, newN.length ? Math.max(newN.length, 6) : 4).map(nCard).join('') + '</div>' : '<div class="muted">No notices yet. They appear here when a customer taps “I\'ve paid” in E-Lista.</div>') +
+      '<h3>Unpaid E-Lista by customer</h3>' + (d.customers.length ? d.customers.map((c, ci) => '<details id="cust' + ci + '" data-email="' + esc(c.email) + '"' + (newN.some(n => n.email.toLowerCase() === c.email.toLowerCase()) ? ' open' : '') + '><summary>' + esc(c.alias || c.email) + ' · <b>' + peso(c.total) + '</b> <span class="muted">(' + c.items.length + ' item' + (c.items.length > 1 ? 's' : '') + ')</span></summary>' +
+        '<div style="margin-top:8px"><table><thead><tr><th></th><th>Date</th><th>Item</th><th class="r">Amount</th></tr></thead><tbody>' + c.items.map(i => '<tr><td><input type="checkbox" class="sx" data-ci="' + ci + '" data-row="' + i.row + '" data-amt="' + i.amount + '" checked></td><td>' + esc(i.date) + '</td><td>' + esc(i.name) + ' × ' + i.qty + '<div class="muted">' + esc(i.invoice) + '</div></td><td class="r">' + peso(i.amount) + '</td></tr>').join('') + '</tbody></table>' +
+        '<div class="row sp" style="margin-top:10px"><span id="sum' + ci + '"><b>Selected ' + peso(c.total) + '</b></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost" data-act="partial" data-ci="' + ci + '">Partial Payment</button><button type="button" class="btn" data-act="settle" data-ci="' + ci + '">Mark selected as Paid</button></span></div></div></details>').join('') : '<div class="empty">🎉 Nobody has an unpaid E-Lista balance.</div>');
+  }
+  function sumSel(ci) {
+    let t = 0; document.querySelectorAll('.sx[data-ci="' + ci + '"]:checked').forEach(x => t += Number(x.dataset.amt) || 0);
+    const el = $('sum' + ci); if (el) el.innerHTML = '<b>Selected ' + peso(t) + '</b>';
+  }
+
+  /* ===== 💬 MESSAGES (chat with customers) ===== */
+  const CX = { email: '', alias: '', live: null, hist: [], listT: null, chatT: null, list: [], sig: '', people: null };
+  function cxStop() { clearInterval(CX.listT); clearInterval(CX.chatT); CX.listT = CX.chatT = null; }
+  const cxTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const cxDay = t => new Date(t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  function cxBubble(m, old) {
+    const me = m.f === 's';
+    return '<div class="cx-msg ' + (me ? 'me' : 'them') + (old ? ' old' : '') + '">' + (me ? '<div class="cx-who">' + esc(m.by || 'Seller') + '</div>' : '') + esc(m.x) + '<span class="cx-time">' + cxTime(m.t) + '</span></div>';
+  }
+  function cxRenderChat(stick) {
+    const body = $('cxBody'); if (!body) return;
+    const near = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+    let h = '';
+    CX.hist.forEach(c => { h += '<div class="cx-div">' + cxDay(c.started) + ' · chat ended</div>' + c.msgs.map(m => cxBubble(m, true)).join(''); });
+    if (CX.live && CX.live.msgs.length) h += '<div class="cx-div">' + (CX.hist.length ? 'New chat · ' : '') + cxDay(CX.live.started) + '</div>' + CX.live.msgs.map(m => cxBubble(m, false)).join('');
+    if (!h) h = '<div class="cx-empty">No messages in the last 3 days.<br>Type below to start the chat.</div>';
+    body.innerHTML = h;
+    $('cxEnd').style.display = (CX.live && CX.live.msgs.length) ? '' : 'none';
+    if (stick || near) body.scrollTop = body.scrollHeight;
+  }
+  function cxRenderList() {
+    const el = $('cxRows'); if (!el) return;
+    el.innerHTML = CX.list.length ? CX.list.map(c => '<button type="button" class="cx-row' + (c.email === CX.email ? ' on' : '') + '" data-act="cxopen" data-email="' + esc(c.email) + '"><div class="cx-av">' + esc((c.alias || '?').charAt(0).toUpperCase()) + '</div><div class="cx-mid"><b>' + esc(c.alias) + '</b><span>' + (c.lastFrom === 's' ? 'You: ' : '') + esc(c.lastText) + '</span></div>' + (c.unread ? '<span class="cx-dot">' + c.unread + '</span>' : '') + '</button>').join('') : '<div class="cx-empty">No live chats right now.<br>Customers appear here when they message the store.</div>';
+  }
+  async function cxRefreshList() {
+    try { CX.list = await api('sellerChatList'); if (S.tab === 'messages') cxRenderList(); } catch (e) {}
+  }
+  async function cxPollChat() {
+    if (!CX.email || document.hidden) return;
+    try {
+      const r = await api('sellerChatPoll', CX.email);
+      const sig = r.live ? r.live.msgs.length + ':' + r.live.last : 'none';
+      if (sig !== CX.sig && S.tab === 'messages') {
+        const wasLive = !!CX.live;
+        CX.sig = sig; CX.live = r.live;
+        if (wasLive && !r.live) { const o = await api('sellerChatOpen', CX.email); CX.hist = o.history; }
+        cxRenderChat(false);
+      }
+    } catch (e) {}
+  }
+  async function cxOpen(email, alias) {
+    CX.email = email; CX.alias = alias || email; CX.sig = '';
+    $('cxWrap').classList.add('chatting');
+    $('cxName').textContent = CX.alias;
+    $('cxBody').innerHTML = '<div class="cx-empty">Loading...</div>';
+    try {
+      const o = await api('sellerChatOpen', email);
+      CX.live = o.live; CX.hist = o.history; CX.alias = o.alias || CX.alias; $('cxName').textContent = CX.alias;
+      CX.sig = o.live ? o.live.msgs.length + ':' + o.live.last : 'none';
+      cxRenderChat(true); cxRenderList(); poll();
+      $('cxText').focus();
+    } catch (e) { fail(e); }
+  }
+  function cxFindClose() { const f = $('cxFind'); if (f) { f.classList.remove('show'); f.innerHTML = ''; } }
+  function cxFind() {
+    const f = $('cxFind'), inp = $('cxPick'); if (!f || !inp) return;
+    const q = inp.value.trim().toLowerCase();
+    if (!q) { cxFindClose(); return; }
+    if (!CX.people) { f.innerHTML = '<div class="cx-fe">Loading customers...</div>'; f.classList.add('show'); return; }
+    const hits = CX.people.filter(p => (p.alias || '').toLowerCase().includes(q) || p.email.toLowerCase().includes(q)).slice(0, 8);
+    f.innerHTML = hits.length ? hits.map((p, k) => '<button type="button" class="cx-fr' + (k === 0 ? ' hot' : '') + '" data-act="cxstart" data-email="' + esc(p.email) + '"><div class="cx-av">' + esc((p.alias || p.email).charAt(0).toUpperCase()) + '</div><div><b>' + esc(p.alias || p.email) + '</b><span>' + esc(p.email) + '</span></div></button>').join('') : '<div class="cx-fe">No customer found.</div>';
+    f.classList.add('show');
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('.cx-new')) cxFindClose(); });
+  async function tabMessages() {
+    cxStop();
+    if (S.tab !== 'messages') return;
+    $('panel').innerHTML = '<h2>Messages</h2><div class="muted">Chat with customers. A chat is saved in the “Chat History” sheet when it ends (End chat, or after 60 minutes without a message). The last 3 days stay visible here.</div>' +
+      '<div class="cx" id="cxWrap"><div class="cx-list"><div class="cx-new"><input type="text" id="cxPick" placeholder="🔎 Search customer to start a chat" autocomplete="off"><div class="cx-find" id="cxFind"></div></div><div class="cx-rows" id="cxRows"><div class="cx-empty">Loading...</div></div></div>' +
+      '<div class="cx-chat"><div class="cx-head"><button type="button" class="btn ghost sm cx-back" data-act="cxback">← Back</button><b id="cxName">Choose a chat</b><button type="button" class="btn ghost sm" id="cxEnd" data-act="cxend" style="display:none">End chat</button></div>' +
+      '<div class="cx-body" id="cxBody"><div class="cx-empty">Choose a customer on the left to read or reply.</div></div>' +
+      '<div class="cx-foot"><textarea id="cxText" rows="1" maxlength="300" placeholder="Type a reply"></textarea><button type="button" class="cx-send" data-act="cxsend" aria-label="Send">➤</button></div></div></div>';
+    const t = $('cxText');
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); A.cxsend({}, document.querySelector('.cx-send')); } });
+    t.addEventListener('input', () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 96) + 'px'; });
+    const pick = $('cxPick');
+    pick.addEventListener('input', cxFind);
+    pick.addEventListener('focus', cxFind);
+    pick.addEventListener('keydown', e => {
+      const rows = [...document.querySelectorAll('#cxFind .cx-fr')]; if (!rows.length) return;
+      let i = rows.findIndex(r => r.classList.contains('hot'));
+      if (e.key === 'ArrowDown') { e.preventDefault(); i = (i + 1) % rows.length; }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); i = (i <= 0 ? rows.length : i) - 1; }
+      else if (e.key === 'Enter') { e.preventDefault(); (rows[i < 0 ? 0 : i]).click(); return; }
+      else if (e.key === 'Escape') { cxFindClose(); return; }
+      else return;
+      rows.forEach((r, k) => r.classList.toggle('hot', k === i)); rows[i].scrollIntoView({ block: 'nearest' });
+    });
+    api('sellerChatCustomers').then(p => { CX.people = p; if (document.activeElement === pick) cxFind(); }).catch(() => {});
+    await cxRefreshList();
+    if (CX.email) cxOpen(CX.email, CX.alias);
+    CX.listT = setInterval(() => { if (S.tab !== 'messages') { cxStop(); return; } if (!document.hidden) cxRefreshList(); }, 8000);
+    CX.chatT = setInterval(() => { if (S.tab !== 'messages') { cxStop(); return; } cxPollChat(); }, 5000);
+  }
+
+  /* ===== 7. ACCESS ===== */
+  async function tabAccess() {
+    const d = await api('sellerGetAccess');
+    if (S.tab !== 'access') return;
+    S.data.access = d;
+    setTimeout(pinFilter, 0);
+    const sellers = d.list.filter(c => c.seller || c.owner);
+    const others = d.list.filter(c => !c.seller && !c.owner);
+    $('panel').innerHTML = '<h2>Seller access</h2><div class="muted">Give someone (for example your OIC while you are on leave) full access to this Seller Portal, and take it away when you are back. This writes “Seller” in column F (Access) of CustomerMaster.</div>' +
+      (d.canManage ? '' : '<div class="hint">🔒 Only the owner can give or remove Seller access. You can see the list but not change it.</div>') +
+      '<h3>Current sellers</h3><div class="list">' + sellers.map(c => '<div class="li"><div class="grow"><div class="nm">' + esc(c.alias || c.email) + '</div><div class="muted">' + esc(c.email) + '</div></div>' +
+        (c.owner ? '<span class="pill ok">Owner</span>' : '<span class="pill warn">Seller</span>' + (d.canManage ? '<button type="button" class="btn bad sm" data-act="rmseller" data-email="' + esc(c.email) + '">Remove access</button>' : '')) + '</div>').join('') + '</div>' +
+      '<h3>Reset a customer\'s PIN</h3><div class="muted">Clears the PIN. The customer then uses <b>“Already registered, but PIN not yet set up?”</b> on the log-in page, gets an email code and chooses a new PIN. Their saved log-in stops working right away.</div>' +
+      '<div class="grid2" style="margin-top:8px"><div class="f" style="flex-basis:100%"><input type="search" id="rpQ" placeholder="Search customer name or email" oninput="HASSeller.pinFilter()"></div></div><div class="list" id="rpList"></div>' +
+      (d.canManage ? '<h3>Give Seller access to a customer</h3><div class="grid2" style="margin-top:0"><div class="f" style="flex:2 1 260px"><label>Customer (type the email or alias)</label><input type="text" id="acEmail" list="acList" placeholder="Choose a customer" autocomplete="off"><datalist id="acList">' + others.map(c => '<option value="' + esc(c.email) + '">' + esc(c.alias) + (c.hasPin ? '' : ' (no PIN yet)') + '</option>').join('') + '</datalist></div><div class="f" style="flex:0 0 auto;justify-content:flex-end"><button type="button" class="btn" id="acBtn" data-act="addseller">Give access</button></div></div>' +
+        '<div class="hint">The person logs in with their own email and PIN and will see the 🛠️ Seller Portal button. Access starts and stops right away. They must already have a PIN. To stop access later, tap “Remove access”.</div>' : '');
+  }
+
+  function pinFilter() {
+    if (!S.data.access || !$('rpList')) return;
+    const q = val('rpQ').trim().toLowerCase();
+    const a = S.data.access.list.filter(c => !c.owner && (!q || (c.alias + ' ' + c.email).toLowerCase().indexOf(q) > -1));
+    $('rpList').innerHTML = a.length ? a.slice(0, 60).map(c => '<div class="li"><div class="grow"><div class="nm">' + esc(c.alias || c.email) + (c.seller ? ' <span class="pill warn">Seller</span>' : '') + '</div><div class="muted">' + esc(c.email) + '</div></div>' +
+      (c.hasPin ? '<span class="pill ok">PIN set</span><button type="button" class="btn ghost sm" data-act="rstpin" data-email="' + esc(c.email) + '">Reset PIN</button>' : '<span class="pill">No PIN yet</span>') + '</div>').join('') : '<div class="empty">No customers found.</div>';
+  }
+
+  /* ---------- click handling ---------- */
+  const A = {
+    tab: d => selectTab(d.tab),
+    goto: d => { $('bellPop').classList.remove('show'); selectTab(d.tab); },
+    retry: () => loadTab(S.tab),
+    cxstart: d => { const p = (CX.people || []).find(x => x.email === d.email); const i = $('cxPick'); if (i) i.value = ''; cxFindClose(); cxOpen(d.email, p ? (p.alias || p.email) : d.email); },
+    cxopen: d => { const c = CX.list.find(x => x.email === d.email); cxOpen(d.email, c ? c.alias : d.email); },
+    cxback: () => { $('cxWrap').classList.remove('chatting'); CX.email = ''; cxRefreshList(); },
+    cxsend: (d, b) => {
+      const t = $('cxText'); const txt = t.value.replace(/\s+/g, ' ').trim();
+      if (!txt || !CX.email) { if (!CX.email) toast('Choose a customer first.', true); return; }
+      b.disabled = true;
+      api('sellerChatSend', CX.email, txt).then(r => { CX.live = r.live; CX.sig = r.live.msgs.length + ':' + r.live.last; t.value = ''; t.style.height = 'auto'; cxRenderChat(true); cxRefreshList(); b.disabled = false; t.focus(); }).catch(e => { b.disabled = false; fail(e); });
+    },
+    cxend: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to end'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'End chat'; } }, 4000); return; }
+      b.disabled = true;
+      api('sellerChatEnd', CX.email).then(r => { CX.live = null; CX.hist = r.history; CX.sig = 'none'; b.dataset.sure = ''; b.textContent = 'End chat'; b.disabled = false; cxRenderChat(true); cxRefreshList(); toast('Chat saved in the Chat History sheet'); poll(); }).catch(e => { b.disabled = false; fail(e); });
+    },
+    bell: () => $('bellPop').classList.toggle('show'),
+    close: closeModal,
+    sound: () => { S.sound = !S.sound; try { localStorage.setItem('hasSellerSound', S.sound ? '1' : '0'); } catch (e) {} renderSoundBtn(); if (S.sound) { if (!chime()) toast('Tap once anywhere on the page, then try again.'); else toast('Sound is on'); } },
+    ordmode: d => { S.data.ordMode = d.m; loadTab('orders'); },
+    ready: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to confirm'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '✅ Ready for pick-up'; } }, 4000); return; }
+      busy(b, true, 'Processing...');
+      api('sellerMarkReady', d.no).then(r => {
+        if (r.ok) toast('✅ ' + d.no + ' is ready. Invoice ' + r.invoice); else toast(r.message, true);
+        poll(); loadTab('orders', true);
+      }).catch(e => { busy(b, false); fail(e); });
+    },
+    cancelorder: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '✖ Cancel order'; } }, 4000); return; }
+      busy(b, true, 'Cancelling...');
+      api('sellerCancelOrder', d.no).then(r => {
+        toast('✖ ' + d.no + ' was cancelled.' + (r.stockReturned ? ' Stock put back.' : '') + (r.voucherFreed ? ' Voucher ' + r.voucherFreed + ' can be used again.' : ''));
+        poll(); loadTab('orders', true);
+      }).catch(e => { busy(b, false); fail(e); });
+    },
+    phnew: () => modal(phNewForm()),
+    phadd: d => {
+      const i = S.inv.items.find(x => x.id === d.id), q = Number(val('phq_' + d.id));
+      if (!i) return;
+      if (!(q >= 1) || q !== Math.floor(q)) { toast('Please enter the quantity (a whole number, 1 or more).', true); return; }
+      S.phQ.push({ id: i.id, name: i.name, qty: q, exp: val('phe_' + d.id) });
+      toast('Added to list: ' + i.name + ' +' + q);
+      phPaintQ(); $('phS').value = ''; phFind(); try { $('phS').focus(); } catch (e) {}
+    },
+    phnewadd: () => {
+      const name = val('nName').trim().replace(/\s+/g, ' '), cat = val('nCat').trim(), price = Number(val('nPrice')), q = Number(val('nQty'));
+      if (name.length < 2) { toast('Please enter the product name.', true); return; }
+      if (!cat) { toast('Please choose or type a category.', true); return; }
+      if (!(price > 0)) { toast('Please enter the regular price.', true); return; }
+      if (!(q >= 1) || q !== Math.floor(q)) { toast('Please enter the stock to add (a whole number, 1 or more).', true); return; }
+      if (S.inv.items.some(x => x.name.toUpperCase() === name.toUpperCase()) || S.phQ.some(x => x.newItem && x.name.toUpperCase() === name.toUpperCase())) { toast('An item named ' + name.toUpperCase() + ' already exists.', true); return; }
+      S.phQ.push({ name: name.toUpperCase(), qty: q, exp: val('nExp'), newItem: { name: name, category: cat, orig: price, image: val('nImg'), status: 'active' } });
+      closeModal(); toast('Added to list: ' + name.toUpperCase()); phPaintQ();
+    },
+    phqrm: d => { S.phQ.splice(Number(d.i), 1); phPaintQ(); },
+    phsave: (d, b) => {
+      busy(b, true, 'Saving...');
+      api('sellerSavePlaceholder', S.phQ.map(x => ({ id: x.id, newItem: x.newItem, qty: x.qty, exp: x.exp }))).then(r => { S.phQ = []; toast('Saved ' + r.saved + ' item(s) as Waiting'); loadTab('placeholder', true); }).catch(e => { busy(b, false); fail(e); });
+    },
+    phedit: d => {
+      modal('<h2>Edit quantity</h2><div class="muted">' + esc(d.name) + '</div><div class="grid2"><div class="f"><label>Stock to add</label><input type="number" id="peQty" min="1" step="1" inputmode="numeric" value="' + esc(d.qty) + '"></div></div>' +
+        '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="phesave" data-row="' + esc(d.row) + '" data-name="' + esc(d.name) + '">Save</button></div>');
+      setTimeout(() => { try { $('peQty').focus(); } catch (e) {} }, 60);
+    },
+    phesave: (d, b) => { busy(b, true, 'Saving...'); api('sellerEditPlaceholderQty', Number(d.row), d.name, val('peQty')).then(() => { closeModal(); toast('Quantity updated'); loadTab('placeholder', true); }).catch(e => { busy(b, false); fail(e); }); },
+    phrm: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Remove'; } }, 4000); return; }
+      busy(b, true, '...'); api('sellerRemovePlaceholder', Number(d.row), d.name).then(() => { toast('Removed'); loadTab('placeholder', true); }).catch(e => { busy(b, false); fail(e); });
+    },
+    phgo: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again: add ' + d.n + ' item(s) (+' + d.u + ' stock) to the live store now'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '🚀 Transfer to Live Inventory (' + d.n + ')'; } }, 6000); return; }
+      busy(b, true, 'Transferring...');
+      api('sellerTransferPlaceholder', Number(d.n)).then(r => {
+        toast('✅ ' + r.items + ' item(s) transferred · ' + r.no + (r.skipped.length ? ' · ' + r.skipped.length + ' skipped' : ''));
+        if (r.skipped.length) modal('<h2>Some rows were skipped</h2><div class="muted">They stay Waiting. Fix or remove them:</div><ul>' + r.skipped.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="row sp" style="margin-top:14px"><span></span><button type="button" class="btn" data-act="close">OK</button></div>');
+        loadTab('placeholder', true);
+      }).catch(e => { busy(b, false); fail(e); });
+    },
+    addprod: () => modal(prodForm()),
+    editprod: d => modal(prodForm(S.inv.items.find(i => i.id === d.id))),
+    saveprod: (d, b) => {
+      const p = readProd(d.id); busy(b, true, 'Saving...');
+      api(d.id ? 'sellerSaveProduct' : 'sellerAddProduct', p).then(() => { closeModal(); toast(d.id ? 'Product saved' : 'Product added'); loadTab(S.tab === 'alerts' ? 'alerts' : 'inventory'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    stock: d => {
+      const i = S.inv.items.find(x => x.id === d.id);
+      modal('<h2>Stock: ' + esc(i.name) + '</h2><div class="muted">Now on hand: <b>' + i.stock + '</b></div><div class="grid2"><div class="f"><label>What to do</label><select id="stMode"><option value="add">Add received stock (+)</option><option value="set">Set the exact stock</option></select></div><div class="f"><label>Quantity</label><input type="number" id="stQty" step="1" inputmode="numeric" autofocus></div></div>' +
+        '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="savestock" data-id="' + esc(i.id) + '">Save</button></div>');
+      setTimeout(() => { try { $('stQty').focus(); } catch (e) {} }, 60);
+    },
+    savestock: (d, b) => {
+      busy(b, true, 'Saving...');
+      api('sellerQuickStock', d.id, val('stQty'), val('stMode')).then(r => { closeModal(); toast('Stock is now ' + r.stock); loadTab(S.tab === 'alerts' ? 'alerts' : 'inventory'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    addadv: (d, b) => {
+      const em = val('adEmail').trim().toLowerCase();
+      const m = S.data.customers.find(c => c.email.toLowerCase() === em || (c.alias || '').toLowerCase() === em);
+      if (!m) { toast('Please choose a registered customer from the list.', true); return; }
+      busy(b, true, 'Saving...');
+      api('sellerAddAdvance', m.email, val('adAmt')).then(r => { toast('New balance for ' + (m.alias || m.email) + ': ' + peso(r.balance)); loadTab('advances'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    editadv: d => {
+      const a = S.data.advList.find(x => x.email === d.email);
+      modal('<h2>Edit balance</h2><div class="muted">' + esc(a.name || a.email) + ' · ' + esc(a.email) + '</div><div class="grid2"><div class="f"><label>Current balance</label><input type="text" value="' + esc(peso(a.balance)) + '" disabled></div><div class="f"><label>New balance (₱)</label><input type="number" id="eaBal" step="0.01" min="0" inputmode="decimal" value="' + esc(a.balance) + '"></div></div>' +
+        '<div class="hint">This replaces the balance with the amount you type. The difference is written in the Advances Log as “Adjustment”. Orders still pending (on hold ' + peso(a.held) + ') are not changed.</div>' +
+        '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="saveadv" data-email="' + esc(a.email) + '">Save</button></div>');
+      setTimeout(() => { try { $('eaBal').focus(); $('eaBal').select(); } catch (e) {} }, 60);
+    },
+    saveadv: (d, b) => {
+      busy(b, true, 'Saving...');
+      api('sellerSetAdvance', d.email, val('eaBal')).then(r => { closeModal(); toast('Balance is now ' + peso(r.balance)); loadTab('advances'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    addvouch: (d, b) => {
+      busy(b, true, 'Creating...');
+      api('sellerAddVouchers', val('vCount'), val('vAmt'), val('vExp')).then(list => {
+        const txt = list.map(v => v.number + '  ' + v.code + '  ' + peso(v.amount)).join('\n');
+        modal('<h2>' + list.length + ' voucher(s) created</h2><textarea id="vOut" rows="' + Math.min(list.length + 1, 10) + '" readonly style="font-family:monospace">' + esc(txt) + '</textarea><div class="row sp" style="margin-top:14px"><button type="button" class="btn ghost" data-act="copyv">Copy</button><button type="button" class="btn" data-act="closeload">Done</button></div>');
+      }).catch(e => { busy(b, false); fail(e); });
+    },
+    copyv: () => { const t = $('vOut'); t.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Press Ctrl+C to copy', true); } },
+    closeload: () => { closeModal(); loadTab('voucher'); },
+    editv: d => {
+      const v = S.data.vouchers.find(x => x.number === d.no);
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(v.expires);
+      modal('<h2>Edit ' + esc(v.number) + '</h2><div class="muted">Code: <b style="font-family:monospace">' + esc(v.code) + '</b></div><div class="grid2"><div class="f"><label>Amount (₱)</label><input type="number" id="veAmt" step="0.01" value="' + esc(v.amount) + '"></div><div class="f"><label>Expires on (blank = never)</label><input type="date" id="veExp" value="' + (isDate ? esc(v.expires) : '') + '"></div></div>' +
+        '<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" id="veExpNow"' + (/^yes$/i.test(v.expires) ? ' checked' : '') + '> Mark as expired now</label>' +
+        '<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:8px"><input type="checkbox" id="veClaimed"' + (v.claimed ? ' checked' : '') + '> Claimed' + (v.claimed ? ' <span class="muted">(untick to make it available again)</span>' : '') + '</label>' +
+        '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="savev" data-no="' + esc(v.number) + '">Save</button></div>');
+    },
+    savev: (d, b) => {
+      busy(b, true, 'Saving...');
+      api('sellerSaveVoucher', d.no, { amount: val('veAmt'), expires: $('veExpNow').checked ? 'Yes' : val('veExp'), claimed: $('veClaimed').checked })
+        .then(() => { closeModal(); toast('Voucher saved'); loadTab('voucher'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    vapply: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again: the customer already paid ' + d.v; setTimeout(() => { if (b.isConnected) loadTab('voucher', true); }, 5000); return; }
+      busy(b, true, 'Saving...');
+      api('sellerResolveVoucherRequest', Number(d.row), 'apply').then(() => { toast('Voucher ' + d.v + ' is now ' + peso(d.amt)); poll(); loadTab('voucher'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    aapply: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again: ' + d.who + ' already paid'; setTimeout(() => { if (b.isConnected) loadTab('advances', true); }, 5000); return; }
+      busy(b, true, 'Saving...');
+      api('sellerResolveAdvancesRequest', Number(d.row), 'apply').then(() => { toast(peso(d.amt) + ' added to ' + d.who + '’s advances'); poll(); loadTab('advances'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    adismiss: (d, b) => { busy(b, true, '...'); api('sellerResolveAdvancesRequest', Number(d.row), 'dismiss').then(() => { poll(); loadTab('advances'); }).catch(e => { busy(b, false); fail(e); }); },
+    vdismiss: (d, b) => { busy(b, true, '...'); api('sellerResolveVoucherRequest', Number(d.row), 'dismiss').then(() => { poll(); loadTab('voucher'); }).catch(e => { busy(b, false); fail(e); }); },
+    reqstatus: (d, el) => { api('sellerSetRequestStatus', Number(d.row), d.email, el.value).then(() => { toast('Saved'); poll(); }).catch(e => { fail(e); loadTab('requests'); }); },
+    partial: d => {
+      const c = S.data.unpaid.customers[Number(d.ci)];
+      modal('<h2>Partial payment</h2><div class="muted">' + esc(c.alias || c.email) + ' · ' + esc(c.email) + '</div>' +
+        '<div class="grid2"><div class="f"><label>Unpaid balance</label><input type="text" value="' + esc(peso(c.total)) + '" disabled></div>' +
+        '<div class="f"><label>Partial payment amount (₱)</label><input type="number" id="ppAmt" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00"></div></div>' +
+        '<div class="hint" id="ppNew">Balance after this payment: <b>' + esc(peso(c.total)) + '</b></div>' +
+        '<div class="hint">Apply now adds a PARTIAL PAYMENT line in the Sales sheet with a minus amount. It stays <b>Unpaid</b> for now. When the customer settles in full, tick everything (including the minus line) and tap Mark selected as Paid.</div>' +
+        '<div class="row sp" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="applypartial" data-ci="' + d.ci + '">Apply now</button></div>');
+      setTimeout(() => {
+        const inp = $('ppAmt'); if (!inp) return;
+        inp.addEventListener('input', () => { const v = Number(inp.value) || 0; $('ppNew').innerHTML = 'Balance after this payment: <b>' + esc(peso(Math.round((c.total - v) * 100) / 100)) + '</b>' + (v > c.total ? ' <span class="pill bad">more than the balance</span>' : ''); });
+        try { inp.focus(); } catch (e) {}
+      }, 60);
+    },
+    applypartial: (d, b) => {
+      const c = S.data.unpaid.customers[Number(d.ci)];
+      const v = Math.round((Number(val('ppAmt')) || 0) * 100) / 100;
+      if (!(v > 0)) { toast('Please type the partial payment amount.', true); return; }
+      if (v > c.total) { toast('That is more than the unpaid balance (' + peso(c.total) + ').', true); return; }
+      busy(b, true, 'Saving...');
+      api('sellerPartialPay', c.email, v).then(r => { closeModal(); toast('Partial payment ' + peso(r.amount) + ' saved · balance now ' + peso(r.balance)); poll(); loadTab('settle'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    settle: (d, b) => {
+      const rows = []; document.querySelectorAll('.sx[data-ci="' + d.ci + '"]:checked').forEach(x => rows.push(Number(x.dataset.row)));
+      if (!rows.length) { toast('Please tick at least one item.', true); return; }
+      const email = S.data.unpaid.customers[Number(d.ci)].email;
+      busy(b, true, 'Saving...');
+      api('sellerSettle', email, rows).then(r => { toast('Marked ' + r.settled + ' item(s) as Paid · ' + peso(r.amount) + (r.remaining ? ' · ' + r.remaining + ' still unpaid' : ' · fully settled')); poll(); loadTab('settle'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    rstpin: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to reset'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Reset PIN'; } }, 4000); return; }
+      busy(b, true, 'Resetting...');
+      api('sellerResetPin', d.email).then(() => { toast('PIN reset. The customer can now set a new PIN on the log-in page.'); loadTab('access'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    addseller: (d, b) => {
+      const q = val('acEmail').trim().toLowerCase();
+      const m = S.data.access.list.find(c => c.email.toLowerCase() === q || (c.alias || '').toLowerCase() === q);
+      if (!m) { toast('Please choose a registered customer from the list.', true); return; }
+      busy(b, true, 'Saving...');
+      api('sellerSetAccess', m.email, true).then(() => { toast((m.alias || m.email) + ' now has Seller access'); loadTab('access'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    rmseller: (d, b) => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Remove access'; } }, 4000); return; }
+      busy(b, true, 'Saving...');
+      api('sellerSetAccess', d.email, false).then(() => { toast('Seller access removed'); loadTab('access'); }).catch(e => { busy(b, false); fail(e); });
+    },
+    ndismiss: (d, b) => { busy(b, true, '...'); api('sellerDismissNotice', Number(d.row)).then(() => { poll(); loadTab('settle'); }).catch(e => { busy(b, false); fail(e); }); },
+    nopen: d => {
+      const el = Array.prototype.find.call(document.querySelectorAll('details[data-email]'), x => x.dataset.email.toLowerCase() === d.email.toLowerCase());
+      if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else toast('This customer has nothing unpaid.');
+    }
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) { if (!e.target.closest('#bellPop,#bellBtn')) $('bellPop').classList.remove('show'); return; }
+    if (b.tagName === 'SELECT') return;
+    const f = A[b.dataset.act]; if (f) f(b.dataset, b);
+  });
+  document.addEventListener('change', e => {
+    const b = e.target.closest('select[data-act]'); if (b && A[b.dataset.act]) A[b.dataset.act](b.dataset, b);
+    if (e.target.classList && e.target.classList.contains('sx')) sumSel(e.target.dataset.ci);
+  });
+  // Pop-up windows close only with their Cancel/Done button (clicking outside or pressing Esc does nothing)
+
+  /* The seller portal is light only (green look). */
+  try { S.sound = localStorage.getItem('hasSellerSound') !== '0'; } catch (e) {}
+
+  window.HASSeller = { phFind: phFind, invFilter: invFilter, vFilter: vFilter, vPick: vPick, pinFilter: pinFilter };
+
+  /* ---------- start once the log-in is done ---------- */
+  HASAuth.onLogin(function (user) {
+    if (!user.seller) { $('denied').style.display = 'block'; return; }
+    $('app').style.display = 'block';
+    buildTabs(); renderSoundBtn();
+    selectTab('orders');
+    poll(true);
+    setInterval(poll, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -47,7 +47,44 @@
     getMyStockWatch:         ['get_my_stock_watch',        ['p_token']],
     toggleStockWatch:        ['toggle_stock_watch',        ['p_token', 'p_product_id']],
     getMyNotifications:      ['get_my_notifications',      ['p_token']],
-    markNotificationsSeen:   ['mark_notifications_seen',   ['p_token', 'p_rows']]
+    markNotificationsSeen:   ['mark_notifications_seen',   ['p_token', 'p_rows']],
+
+    // Phase 4: Seller Portal (the page adds the log-in key as the first input)
+    sellerSummary:                ['seller_summary',                 ['p_token']],
+    sellerGetOrders:              ['seller_get_orders',              ['p_token', 'p_mode']],
+    sellerMarkReady:              ['seller_mark_ready',              ['p_token', 'p_order_no']],
+    sellerCancelOrder:            ['seller_cancel_order',            ['p_token', 'p_order_no']],
+    sellerGetInventory:           ['seller_get_inventory',           ['p_token']],
+    sellerSaveProduct:            ['seller_save_product',            ['p_token', 'p']],
+    sellerAddProduct:             ['seller_add_product',             ['p_token', 'p']],
+    sellerQuickStock:             ['seller_quick_stock',             ['p_token', 'p_id', 'p_qty_text', 'p_mode']],
+    sellerGetAdvances:            ['seller_get_advances',            ['p_token']],
+    sellerAddAdvance:             ['seller_add_advance',             ['p_token', 'p_email', 'p_amount']],
+    sellerSetAdvance:             ['seller_set_advance',             ['p_token', 'p_email', 'p_new_balance']],
+    sellerResolveAdvancesRequest: ['seller_resolve_advances_request', ['p_token', 'p_row', 'p_action']],
+    sellerGetVouchers:            ['seller_get_vouchers',            ['p_token']],
+    sellerSaveVoucher:            ['seller_save_voucher',            ['p_token', 'p_number', 'f']],
+    sellerAddVouchers:            ['seller_add_vouchers',            ['p_token', 'p_count_text', 'p_amount_text', 'p_expires']],
+    sellerResolveVoucherRequest:  ['seller_resolve_voucher_request', ['p_token', 'p_row', 'p_action']],
+    sellerGetRequests:            ['seller_get_requests',            ['p_token']],
+    sellerSetRequestStatus:       ['seller_set_request_status',      ['p_token', 'p_row', 'p_email', 'p_status']],
+    sellerGetUnpaid:              ['seller_get_unpaid',              ['p_token']],
+    sellerSettle:                 ['seller_settle',                  ['p_token', 'p_email', 'p_rows']],
+    sellerPartialPay:             ['seller_partial_pay',             ['p_token', 'p_email', 'p_amount']],
+    sellerDismissNotice:          ['seller_dismiss_notice',          ['p_token', 'p_row']],
+    sellerGetAccess:              ['seller_get_access',              ['p_token']],
+    sellerResetPin:               ['seller_reset_pin',               ['p_token', 'p_email']],
+    sellerSetAccess:              ['seller_set_access',              ['p_token', 'p_email', 'p_make_seller']],
+    sellerGetPlaceholder:         ['seller_get_placeholder',         ['p_token']],
+    sellerSavePlaceholder:        ['seller_save_placeholder',        ['p_token', 'p_list']],
+    sellerEditPlaceholderQty:     ['seller_edit_placeholder_qty',    ['p_token', 'p_row', 'p_name', 'p_qty_text']],
+    sellerRemovePlaceholder:      ['seller_remove_placeholder',      ['p_token', 'p_row', 'p_name']],
+    sellerTransferPlaceholder:    ['seller_transfer_placeholder',    ['p_token', 'p_expected']],
+
+    // Phase 4: E-Lista page
+    getEListaCustomers:           ['get_elista_customers',           ['p_token']],
+    getEListaBalanceData:         ['get_elista_balance_data',        ['p_customer_email', 'p_start', 'p_end', 'p_token']],
+    notifyPayment:                ['notify_payment',                 ['p_customer_email', 'p_method', 'p_start', 'p_end', 'p_token']]
   };
 
   /* Answered right here in the browser (no server call needed in the new store) */

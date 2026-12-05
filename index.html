@@ -2,13 +2,18 @@
 <html lang="en">
 
 <head>
+<script>
+// New store: old-style links (?page=seller / ?page=elista) open the right page
+(function(){var q=new URLSearchParams(location.search),pg=q.get('page'),to={seller:'SellerCode.html',elista:'elista.html'}[pg];
+if(to){q.delete('page');var s=q.toString();location.replace(to+(s?'?'+s:''));}})();
+</script>
 <base target="_top">
 <meta charset="utf-8">
-<title>HAS Mini Sari-Sari Store</title>
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.png">
 <!-- New store (Supabase): makes google.script.run work on GitHub Pages -->
 <script src="has-bridge.js"></script>
+<title>HAS Mini Sari-Sari Store</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -423,7 +428,9 @@
 </head>
 
 <body>
-<script>window.HAS_HANDOFF = ""; window.HAS_BASE = location.href.split(/[?#]/)[0]; window.HAS_EMBED = false;</script>
+<script>window.HAS_HANDOFF = new URLSearchParams(location.search).get('h') || ''; window.HAS_BASE = location.href.replace(/[^\/]*([?#].*)?$/, ''); window.HAS_EMBED = false;
+// remove the one-time hand-over key from the address bar
+if (window.HAS_HANDOFF && history.replaceState) { var _u = new URL(location.href); _u.searchParams.delete('h'); history.replaceState(null, '', _u.pathname + _u.search + _u.hash); }</script>
 <!-- ===== HAS Store log-in screen (shared by the store page and the E-Lista page) =====
      This file is included by Index.html and ELista.html (in the new store it is pasted in directly)
      It gives each page:  HASAuth.user  { email, alias, seller }   HASAuth.token
@@ -929,16 +936,7 @@ window.HASInstallTip = (function () {
 </script>
 <!-- ===== NEW STORE PREVIEW BANNER (removed at the switch-over) ===== -->
 <style>#v2Banner{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#FFC24B;color:#292431;font:800 13px 'Segoe UI',Arial,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;pointer-events:none}</style>
-<div id="v2Banner">🧪 New store preview · Phase 3: orders</div>
-<script>
-(function(){
-  var t0 = performance.now();
-  var bn = document.getElementById('v2Banner');
-  if (window.HASBridge) HASBridge.call('getProducts').then(function(list){
-    bn.textContent = '🧪 Phase 3 preview · ' + list.length + ' products in ' + Math.round(performance.now() - t0) + ' ms';
-  }, function(e){ bn.textContent = '⚠️ Could not load products: ' + e.message; bn.style.background = '#fecaca'; });
-})();
-</script>
+<div id="v2Banner">🧪 New store preview · Phase 4 · Store</div>
 
 <div class="header d-flex align-items-center justify-content-between gap-2">
   <span class="brand"><span class="has-logo-tile"><svg role="img" aria-label="HAS Mini Sari-Sari Store logo"><use href="#hasMark"></use></svg></span><span class="brand-name">HAS Mini Sari-Sari Store</span></span>
@@ -946,14 +944,14 @@ window.HASInstallTip = (function () {
   <div class="d-flex align-items-center gap-2">
     <span id="userChip" class="has-user-chip"></span>
     <button type="button" id="bellBtn" class="hdr-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications">🔔<span class="nf-badge" id="nfBadge"></span></button>
-    <a id="elistaTop" class="hdr-btn" onclick="return HASAuth.link(this)" href="./?page=elista" target="_top">💳 E-Lista</a>
+    <a id="elistaTop" class="hdr-btn" onclick="return HASAuth.link(this)" href="elista.html" target="_top">💳 E-Lista</a>
     <button type="button" id="menuBtn" class="hdr-btn hdr-menubtn" aria-label="Menu" aria-expanded="false" aria-controls="hdrMenu">☰</button>
     <div id="hdrMenu" class="hdr-menu">
     <span id="menuChip" class="menu-chip"></span>
     <a id="aboutLink" class="hdr-btn" href="https://harold-a-salazar.github.io/harold-a-salazar" target="_blank" rel="noopener noreferrer">👤 <span class="hdr-label">About Me</span></a>
     <button type="button" id="mobileViewBtn" class="hdr-btn" style="display:none" onclick="return HASAuth.preview('')" title="See the store the way customers see it on a phone">📱 <span class="hdr-label">Mobile view</span></button>
-    <a id="sellerLink" class="hdr-btn" style="display:none" onclick="return HASAuth.link(this)" href="./?page=seller" target="_top">🛠️ <span class="hdr-label">Seller Portal</span></a>
-    <a id="elistaLink" class="hdr-btn" onclick="return HASAuth.link(this)" href="./?page=elista" target="_top">💳 E-Lista Balance</a>
+    <a id="sellerLink" class="hdr-btn" style="display:none" onclick="return HASAuth.link(this)" href="SellerCode.html" target="_top">🛠️ <span class="hdr-label">Seller Portal</span></a>
+    <a id="elistaLink" class="hdr-btn" onclick="return HASAuth.link(this)" href="elista.html" target="_top">💳 E-Lista Balance</a>
     <button type="button" id="logoutBtn" class="hdr-btn" style="display:none" onclick="HASAuth.logout()">🔓 <span class="hdr-label">Log out</span></button>
     <span class="ver-tag" id="verTag"></span>
     </div>
