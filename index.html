@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAS Mini Sari-Sari Store</title>
+<meta name="description" content="Order snacks and drinks from the HAS Mini Sari-Sari Store.">
+<meta name="theme-color" content="#00B14F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HAS Mini Sari-Sari Store">
+<meta property="og:description" content="Order snacks and drinks, pay with E-Lista, and pick up at the office.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json?v=7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#00B14F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HAS Store">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=7">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=7">
+<link rel="shortcut icon" href="icon-192.png?v=7">
+<style>
+  html,body{margin:0;height:100%;background:#f5f5f5;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#f5f5f5}
+  #splash{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c1c1c;text-align:center;padding:24px;
+    background:linear-gradient(135deg,#e8f7ee 0%,#dff3e6 55%,#d4f0df 100%);transition:opacity .4s ease}
+  #splash.hide{opacity:0;pointer-events:none}
+  .logo{width:min(170px,48vw);height:auto;display:block}
+  .has{font-family:'Fredoka','Segoe UI',system-ui,sans-serif;font-weight:700;font-size:64px;line-height:.9;letter-spacing:3px;color:#00B14F;margin-top:2px}
+  .sub{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:4px;color:#1c1c1c}
+  .rule{width:210px;max-width:60vw;height:3px;border-radius:2px;background:#00B14F;margin:2px 0 -4px}
+  .tag{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.6px;color:#6b6472}
+  #splash h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+  .spin{width:26px;height:26px;border:3px solid #bfe6cd;border-top-color:#00B14F;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+  #slow{display:none;font-size:13.5px;max-width:320px;line-height:1.5}
+  #slow a{color:#00B14F;font-weight:700}
+</style>
+</head>
+<body>
+  <div id="splash">
+    <svg class="logo" viewBox="20 22 160 160" role="img" aria-label="HAS Mini Sari-Sari Store"><rect x="38" y="84" width="124" height="92" rx="8" fill="#c8f0d8"/><rect x="52" y="112" width="50" height="36" rx="6" fill="#fff" stroke="#00B14F" stroke-width="4"/><circle cx="65" cy="130" r="5.5" fill="#FFC24B"/><circle cx="77" cy="130" r="5.5" fill="#00B14F"/><circle cx="89" cy="130" r="5.5" fill="#FFC24B"/><path d="M118 176V132a15 15 0 0 1 30 0V176Z" fill="#00B14F"/><rect x="26" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="55.6" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="85.2" y="54" width="29.6" height="32" fill="#00B14F"/><rect x="114.8" y="54" width="29.6" height="32" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><rect x="144.4" y="54" width="29.6" height="32" fill="#00B14F"/><path d="M26 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M55.6 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M85.2 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><path d="M114.8 86a14.8 14.8 0 0 0 29.6 0Z" fill="#fff" stroke="#b9e6cb" stroke-width="2"/><path d="M144.4 86a14.8 14.8 0 0 0 29.6 0Z" fill="#00B14F"/><polygon points="48,28 152,28 174,54 26,54" fill="#006b30"/><path d="M100 49l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5Z" fill="#fff"/></svg>
+    <div class="has" aria-hidden="true">HAS</div>
+        <div class="sub" aria-hidden="true">MINI SARI-SARI STORE</div>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="tag" aria-hidden="true">Your office corner store</div>
+    <h1>HAS Mini Sari-Sari Store</h1>
+    <div class="spin" role="status" aria-label="Loading"></div>
+    <div id="slow">Taking a while? <a id="direct" href="#" target="_blank" rel="noopener">Open the store in a new tab &#8599;</a></div>
+  </div>
+
+  <iframe id="app" title="HAS Mini Sari-Sari Store" allow="clipboard-write; autoplay; fullscreen"></iframe>
+
+  <script>
+    /* ===== The ONLY thing you may ever need to change: your store link (Deploy > Manage deployments > Web app URL).
+       It stays the same when you deploy a NEW VERSION of the same deployment, so normally you never edit this file. ===== */
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbzpz2qYViJ8dAROwjuRW7WEHntU4FB68WjB-VkjophzO3fYXOdSlCzq-fGSRWECucJx5A/exec';
+
+    var frame = document.getElementById('app'), splash = document.getElementById('splash');
+
+    // Words after this page's address are passed on, so ../has-store/?page=elista opens E-Lista and ?page=seller opens the Seller portal.
+    // "embed=1" tells the store that it is shown inside this page.
+    function build(search) {
+      var p = new URLSearchParams(search || '');
+      p.set('embed', '1');
+      return APP_URL + '?' + p.toString();
+    }
+    function open(url) {
+      splash.className = '';
+      document.getElementById('direct').href = url.replace(/([?&])embed=1&?/, '$1').replace(/[?&]$/, '');
+      frame.src = url;
+    }
+
+    frame.addEventListener('load', function () { setTimeout(function () { splash.className = 'hide'; }, 300); });
+    setTimeout(function () { document.getElementById('slow').style.display = 'block'; }, 8000);
+
+    // The store pages (Store, E-Lista, Seller) ask this page to move to the next page inside the frame, so people never leave this address.
+    window.addEventListener('message', function (ev) {
+      var u = ev.data && ev.data.hasNav;
+      if (typeof u === 'string' && u.indexOf(APP_URL) === 0) open(u);
+    });
+
+    open(build(location.search));
+  </script>
+</body>
+</html>
