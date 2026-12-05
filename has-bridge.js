@@ -32,11 +32,40 @@
     exchangeHandoff:  ['exchange_handoff',    ['p_handoff']],
     registerCustomer: ['register_customer',   ['p_email', 'p_alias', 'p_pin', 'p_remember']],
     sendPinSetupCode: ['send_pin_setup_code', ['p_email']],
-    setupPin:         ['setup_pin',           ['p_email', 'p_code', 'p_new_pin', 'p_remember']]
+    setupPin:         ['setup_pin',           ['p_email', 'p_code', 'p_new_pin', 'p_remember']],
+
+    // Phase 3: cart and orders
+    submitOrder:             ['submit_order',              ['p_data']],
+    getMyOrders:             ['get_my_orders',             ['p_token', 'p_customer_email']],
+    cancelMyOrder:           ['cancel_my_order',           ['p_order_no', 'p_token', 'p_customer_email']],
+    validateVoucher:         ['validate_voucher',          ['p_code', 'p_email', 'p_token']],
+    hasAdvances:             ['has_advances',              ['p_email', 'p_token']],
+    unlockAdvances:          ['unlock_advances',           ['p_email', 'p_token']],
+    notifyVoucherDifference: ['notify_voucher_difference', ['p_data']],
+    notifyAdvancesShortfall: ['notify_advances_shortfall', ['p_data']],
+    getCustomerEmails:       ['get_customer_emails',       ['p_token']],
+    getMyStockWatch:         ['get_my_stock_watch',        ['p_token']],
+    toggleStockWatch:        ['toggle_stock_watch',        ['p_token', 'p_product_id']],
+    getMyNotifications:      ['get_my_notifications',      ['p_token']],
+    markNotificationsSeen:   ['mark_notifications_seen',   ['p_token', 'p_rows']]
+  };
+
+  /* Answered right here in the browser (no server call needed in the new store) */
+  const LOCAL = {
+    // the HAS Mailer sends the new-order email + Discord alert by itself within a minute
+    flushOrderNotify:     function () { return 0; },
+    // the Dec 2026 raffle stays on the current store; the new store shows no raffle data
+    getRaffleWinners:     function () { return []; },
+    getRaffleMeeting:     function () { return { open: false }; },
+    getMyRaffleEntries:   function () { return { active: false }; },
+    getRaffleLeaderboard: function () { return { people: [], totalEntries: 0, updated: '' }; }
   };
 
   // Sends one call to Supabase and gives back the answer (or an Error with a readable message)
   function callSupabase(name, args) {
+    if (LOCAL[name]) {
+      try { return Promise.resolve(LOCAL[name].apply(null, args)); } catch (e) { return Promise.reject(e); }
+    }
     const map = FUNCTIONS[name];
     if (!map) {
       return Promise.reject(new Error('"' + name + '" is not available in the new store yet.'));
