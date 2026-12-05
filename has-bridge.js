@@ -1,0 +1,85 @@
+/* =====================================================================
+   has-bridge.js  -  HAS Mini Sari-Sari Store, new version (Supabase)
+
+   Your pages were written for Google Apps Script, where they call the
+   server like this:
+       google.script.run.withSuccessHandler(fn).withFailureHandler(err).getProducts();
+
+   This file makes that SAME code work on GitHub Pages: every call is sent
+   to a Supabase function instead. So the pages need almost no changes,
+   and each phase only adds lines to the FUNCTIONS list below.
+
+   The publishable key is safe to be here: it can only call the functions
+   that Supabase allows (your tables stay private).
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const SUPABASE_URL = 'https://ynydldtemtsrebgaajvi.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_4Sh8uA8zBPm49M6kCU6Y6A_ZSYM9pyD';
+
+  /* Apps Script name  ->  [Supabase function name, [names of its inputs, in order]]
+     Phase 1: products + version. More are added in the next phases. */
+  const FUNCTIONS = {
+    getProducts: ['get_products', []],
+    appVersion:  ['app_version',  []]
+  };
+
+  // Sends one call to Supabase and gives back the answer (or an Error with a readable message)
+  function callSupabase(name, args) {
+    const map = FUNCTIONS[name];
+    if (!map) {
+      return Promise.reject(new Error('"' + name + '" is not available in the new store yet.'));
+    }
+    const body = {};
+    map[1].forEach(function (param, i) { if (args[i] !== undefined) body[param] = args[i]; });
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + map[0], {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!res.ok) {
+          const msg = (data && (data.message || data.hint)) || ('Server error ' + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  // Builds an object that behaves like google.script.run
+  function makeRunner(onSuccess, onFailure, userObject) {
+    const base = {
+      withSuccessHandler: function (fn) { return makeRunner(fn, onFailure, userObject); },
+      withFailureHandler: function (fn) { return makeRunner(onSuccess, fn, userObject); },
+      withUserObject:     function (obj) { return makeRunner(onSuccess, onFailure, obj); }
+    };
+    return new Proxy(base, {
+      get: function (target, prop) {
+        if (prop in target) return target[prop];
+        if (typeof prop !== 'string') return undefined;
+        return function () {
+          const args = Array.prototype.slice.call(arguments);
+          callSupabase(prop, args).then(
+            function (result) { if (onSuccess) onSuccess(result, userObject); },
+            function (err) {
+              if (onFailure) onFailure(err, userObject);
+              else if (window.console) console.warn('[HAS] ' + prop + ': ' + err.message);
+            }
+          );
+        };
+      }
+    });
+  }
+
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = makeRunner(null, null, undefined);
+  window.google.script.host = window.google.script.host || { close: function () {} };
+
+  // For testing in the browser console:  HASBridge.call('getProducts').then(console.log)
+  window.HASBridge = { call: function (name) { return callSupabase(name, Array.prototype.slice.call(arguments, 1)); }, functions: FUNCTIONS };
+})();
